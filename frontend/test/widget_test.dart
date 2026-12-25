@@ -24,14 +24,66 @@ SessionController testSession(String role) {
         200,
       );
     }
-    if (request.url.path.endsWith('/sectors')) return http.Response('[]', 200);
+    if (request.url.path.endsWith('/sectors')) {
+      return http.Response(
+        jsonEncode([
+          {
+            'id': 'sector-test',
+            'name': 'Sector de demostración con nombre largo',
+            'kind': 'Sector',
+            'code': 'DEMO-01',
+            'active': true,
+            'parent_id': null,
+          },
+        ]),
+        200,
+      );
+    }
     if (request.url.path.endsWith('/users')) return http.Response('[]', 200);
+    if (request.url.path.endsWith('/catalogs')) {
+      return http.Response(
+        jsonEncode([
+          {
+            'id': 'catalog-test',
+            'category': 'property_type',
+            'code': 'DEMO',
+            'label': 'Inmueble de demostración',
+            'description': 'Descripción de prueba para pantallas estrechas.',
+            'active': true,
+            'sort_order': 1,
+          },
+        ]),
+        200,
+      );
+    }
+    if (request.url.path.endsWith('/audit')) {
+      return http.Response(
+        jsonEncode([
+          {
+            'id': 'event-test',
+            'action': 'sector.created',
+            'actor_role': 'admin',
+            'occurred_at': '2026-12-25T15:00:00Z',
+            'occurred_at_local': '25/12/2026 10:00',
+            'timezone': 'America/Lima',
+          },
+        ]),
+        200,
+      );
+    }
     return http.Response(
       jsonEncode({
         'name': 'Dengue360',
         'locality': 'Ica, Perú',
         'contact': '',
         'has_logo': false,
+        'timezone': 'America/Lima',
+        'territory_labels': ['Distrito', 'Sector'],
+        'map_lat': -14.0,
+        'map_lng': -75.0,
+        'map_zoom': 13,
+        'review_days': 7,
+        'case_threshold': 5,
       }),
       200,
     );
@@ -87,6 +139,38 @@ void main() {
     await tester.tap(find.text('Nuevo usuario'));
     await tester.pumpAndSettle();
     expect(find.text('Contraseña temporal'), findsOneWidget);
+  });
+  testWidgets('Menú y páginas administrativas se adaptan a teléfono estrecho', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dengueTheme(),
+        home: Workspace(session: testSession('admin')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final entry in [
+      ('Usuarios', 'Nuevo usuario'),
+      ('Sectores', 'Nuevo territorio'),
+      ('Catálogos', 'Nuevo elemento'),
+      ('Configuración', 'Editar configuración'),
+      ('Auditoría', 'Filtrar por acción'),
+      ('Mi perfil', 'Editar perfil'),
+    ]) {
+      tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: find.byType(Drawer), matching: find.text(entry.$1)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(entry.$2), findsWidgets);
+      expect(tester.takeException(), isNull, reason: entry.$1);
+    }
   });
   testWidgets('Ciudadano y trabajador no reciben menú administrativo', (
     tester,

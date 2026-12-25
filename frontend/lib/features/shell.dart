@@ -76,83 +76,85 @@ class _WorkspaceState extends State<Workspace> {
     }
   }
 
-  Widget nav(List<_Destination> pages, {bool drawer = false}) => Container(
+  Widget nav(List<_Destination> pages, {bool drawer = false}) => SizedBox(
     width: 250,
-    color: Colors.white,
-    child: SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 16, 24),
-            child: Row(
-              children: [
-                const BrandMark(),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        session.institution['name'] as String,
-                        style: Theme.of(context).textTheme.titleLarge,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        session.institution['locality'] as String,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                for (var i = 0; i < pages.length; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      selected: selected == i,
-                      selectedTileColor: mint,
-                      selectedColor: teal,
-                      leading: Icon(pages[i].icon),
-                      title: Text(pages[i].label),
-                      onTap: () {
-                        setState(() => selected = i);
-                        if (drawer) Navigator.pop(context);
-                      },
+    child: Material(
+      color: Colors.white,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 16, 24),
+              child: Row(
+                children: [
+                  const BrandMark(),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          session.institution['name'] as String,
+                          style: Theme.of(context).textTheme.titleLarge,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          session.institution['locality'] as String,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
                     ),
                   ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-              title: Text(
-                session.user!['name'] as String,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(roleLabel(session.user!['role'] as String)),
-              trailing: IconButton(
-                tooltip: 'Cerrar sesión',
-                icon: const Icon(Icons.logout),
-                onPressed: logout,
+                ],
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  for (var i = 0; i < pages.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        selected: selected == i,
+                        selectedTileColor: mint,
+                        selectedColor: teal,
+                        leading: Icon(pages[i].icon),
+                        title: Text(pages[i].label),
+                        onTap: () {
+                          setState(() => selected = i);
+                          if (drawer) Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                title: Text(
+                  session.user!['name'] as String,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(roleLabel(session.user!['role'] as String)),
+                trailing: IconButton(
+                  tooltip: 'Cerrar sesión',
+                  icon: const Icon(Icons.logout),
+                  onPressed: logout,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

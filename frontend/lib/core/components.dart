@@ -56,6 +56,59 @@ class Panel extends StatelessWidget {
   );
 }
 
+/// A record row that keeps its text and actions usable even on narrow phones.
+class RecordTile extends StatelessWidget {
+  const RecordTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.actions,
+  });
+  final IconData icon;
+  final String title, subtitle;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final information = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(child: Icon(icon)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                Text(subtitle),
+              ],
+            ),
+          ),
+        ],
+      );
+      final controls = Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: actions,
+      );
+      return constraints.maxWidth >= 520
+          ? Row(
+              children: [
+                Expanded(child: information),
+                controls,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [information, const SizedBox(height: 8), controls],
+            );
+    },
+  );
+}
+
 class StatusChip extends StatelessWidget {
   const StatusChip(
     this.active, {

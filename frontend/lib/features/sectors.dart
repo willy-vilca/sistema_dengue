@@ -109,25 +109,19 @@ class _SectorsPageState extends State<SectorsPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Panel(
               padding: const EdgeInsets.all(14),
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  child: Icon(Icons.location_on_outlined),
-                ),
-                title: Text(s['name'] as String),
-                subtitle: Text('${s['kind']} · ${s['code']}'),
-                trailing: Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    StatusChip(s['active'] == true),
-                    if (widget.admin)
-                      IconButton(
-                        tooltip: 'Editar',
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => edit(items, s),
-                      ),
-                  ],
-                ),
+              child: RecordTile(
+                icon: Icons.location_on_outlined,
+                title: s['name'] as String,
+                subtitle: '${s['kind']} · ${s['code']}',
+                actions: [
+                  StatusChip(s['active'] == true),
+                  if (widget.admin)
+                    IconButton(
+                      tooltip: 'Editar',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => edit(items, s),
+                    ),
+                ],
               ),
             ),
           ),

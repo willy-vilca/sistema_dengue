@@ -122,24 +122,19 @@ class _CatalogsPageState extends State<CatalogsPage> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
                   padding: const EdgeInsets.all(14),
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.list_alt_outlined),
-                    title: Text(item['label'] as String),
-                    subtitle: Text(
-                      '${item['code']} · Orden ${item['sort_order']}${(item['description'] as String).isNotEmpty ? '\n${item['description']}' : ''}',
-                    ),
-                    trailing: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        StatusChip(item['active'] == true),
-                        IconButton(
-                          tooltip: 'Editar',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => edit(item),
-                        ),
-                      ],
-                    ),
+                  child: RecordTile(
+                    icon: Icons.list_alt_outlined,
+                    title: item['label'] as String,
+                    subtitle:
+                        '${item['code']} · Orden ${item['sort_order']}${(item['description'] as String).isNotEmpty ? '\n${item['description']}' : ''}',
+                    actions: [
+                      StatusChip(item['active'] == true),
+                      IconButton(
+                        tooltip: 'Editar',
+                        icon: const Icon(Icons.edit_outlined),
+                        onPressed: () => edit(item),
+                      ),
+                    ],
                   ),
                 ),
               ),

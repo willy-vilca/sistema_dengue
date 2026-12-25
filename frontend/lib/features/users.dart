@@ -327,11 +327,15 @@ class _UsersPageState extends State<UsersPage> {
               width: 200,
               child: DropdownButtonFormField<String>(
                 initialValue: role,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Rol'),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('Todos')),
                   for (final r in roles.entries)
-                    DropdownMenuItem(value: r.key, child: Text(r.value)),
+                    DropdownMenuItem(
+                      value: r.key,
+                      child: Text(r.value, overflow: TextOverflow.ellipsis),
+                    ),
                 ],
                 onChanged: (v) {
                   role = v ?? '';

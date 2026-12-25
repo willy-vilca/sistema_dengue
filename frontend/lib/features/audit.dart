@@ -137,7 +137,10 @@ class _AuditPageState extends State<AuditPage> {
               child: Text('Todas las operaciones'),
             ),
             for (final a in actionLabels.entries)
-              DropdownMenuItem(value: a.key, child: Text(a.value)),
+              DropdownMenuItem(
+                value: a.key,
+                child: Text(a.value, overflow: TextOverflow.ellipsis),
+              ),
           ],
           onChanged: (v) {
             action = v ?? '';
