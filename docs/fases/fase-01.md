@@ -21,6 +21,7 @@
 
 - Python / PostgreSQL: `pytest -q` — **7 pruebas aprobadas**, con múltiples aserciones por escenario.
 - `ruff check app tests` — aprobado.
+- `dart analyze --fatal-infos lib test` — el analizador reportó `No issues found!`; después, la escritura de telemetría externa al proyecto devolvió acceso denegado. La compilación y las pruebas de widgets siguen pendientes.
 - `alembic upgrade head` — aplicado; `alembic check` — sin nuevas operaciones pendientes.
 - `GET /health` — HTTP 200, base conectada.
 - `python -m app.bootstrap` — creación inicial; la repetición mantiene las credenciales existentes.
