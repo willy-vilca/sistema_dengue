@@ -6,7 +6,17 @@ from ..config import get_settings
 from ..errors import fail
 from ..models import User, utcnow
 from ..schemas import Login, PasswordChange, ProfileEdit, Registration, UserView
-from ..security import AnyAuth, COOKIE, Current, Db, hash_password, issue_session, revoke_sessions, throttle, verify_password
+from ..security import (
+    COOKIE,
+    AnyAuth,
+    Current,
+    Db,
+    hash_password,
+    issue_session,
+    revoke_sessions,
+    throttle,
+    verify_password,
+)
 from ..services import commit, create_user
 
 router = APIRouter(prefix="/auth", tags=["Acceso"])
@@ -23,10 +33,24 @@ def login(payload: Login, request: Request, response: Response, db: Db):
     key = f"{request.client.host if request.client else 'unknown'}:{email}"
     throttle.check(key)
     user = db.scalar(select(User).where(User.email == email))
-    if not verify_password(payload.password, user.password_hash if user else None) or not user or not user.active:
+    if (
+        not verify_password(payload.password, user.password_hash if user else None)
+        or not user
+        or not user.active
+    ):
         throttle.failed(key)
-        fail(401, "invalid_credentials", "Correo o contraseña incorrectos, o cuenta desactivada.")
+        fail(
+            401,
+            "invalid_credentials",
+            "Correo o contraseña incorrectos, o cuenta desactivada.",
+        )
     throttle.clear(key)
+    if payload.client == "web" and user.role != "admin":
+        fail(
+            403,
+            "portal_admin_only",
+            "El portal web es exclusivo para administradores. Usa la aplicación móvil.",
+        )
     if payload.client == "mobile" and request.headers.get("origin"):
         fail(400, "invalid_client", "Utiliza la sesión web en el navegador.")
     token, session = issue_session(db, user)
@@ -36,8 +60,15 @@ def login(payload: Login, request: Request, response: Response, db: Db):
     result = {"user": view, "expires_at": session.expires_at.isoformat()}
     if payload.client == "web":
         settings = get_settings()
-        response.set_cookie(COOKIE, token, max_age=settings.session_hours * 3600,
-                            httponly=True, secure=settings.cookie_secure, samesite="strict", path="/api/v1")
+        response.set_cookie(
+            COOKIE,
+            token,
+            max_age=settings.session_hours * 3600,
+            httponly=True,
+            secure=settings.cookie_secure,
+            samesite="strict",
+            path="/api/v1",
+        )
     else:
         result["token"] = token
     return result
@@ -61,8 +92,15 @@ def update_profile(payload: ProfileEdit, auth: Current, db: Db):
     before = {"name": auth.user.name}
     auth.user.name = payload.name
     auth.user.phone = payload.phone or None
-    record(db, auth.user, "user.profile_changed", "user", auth.user.id,
-           before=before, after={"name": auth.user.name})
+    record(
+        db,
+        auth.user,
+        "user.profile_changed",
+        "user",
+        auth.user.id,
+        before=before,
+        after={"name": auth.user.name},
+    )
     commit(db)
     return auth.user
 

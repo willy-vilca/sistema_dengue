@@ -1,7 +1,19 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, JSON, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -12,12 +24,14 @@ def uid() -> str:
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role IN ('admin','worker','citizen')", name="ck_users_role"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('admin','worker','citizen')", name="ck_users_role"),
+    )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
@@ -28,7 +42,9 @@ class User(Base):
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
     case_access: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
 
 class LoginSession(Base):
@@ -62,9 +78,15 @@ class Institution(Base):
     __tablename__ = "institution"
     __table_args__ = (
         CheckConstraint("id = 1", name="ck_single_institution"),
-        CheckConstraint("map_lat BETWEEN -90 AND 90 AND map_lng BETWEEN -180 AND 180", name="ck_map_coordinates"),
+        CheckConstraint(
+            "map_lat BETWEEN -90 AND 90 AND map_lng BETWEEN -180 AND 180",
+            name="ck_map_coordinates",
+        ),
         CheckConstraint("map_zoom BETWEEN 1 AND 19", name="ck_map_zoom"),
-        CheckConstraint("review_days BETWEEN 1 AND 365 AND case_threshold >= 5", name="ck_institution_parameters"),
+        CheckConstraint(
+            "review_days BETWEEN 1 AND 365 AND case_threshold >= 5",
+            name="ck_institution_parameters",
+        ),
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
     name: Mapped[str] = mapped_column(String(140), default="Dengue360")
@@ -74,12 +96,16 @@ class Institution(Base):
     map_lat: Mapped[float] = mapped_column(Float, default=-14.0678)
     map_lng: Mapped[float] = mapped_column(Float, default=-75.7286)
     map_zoom: Mapped[int] = mapped_column(Integer, default=13)
-    territory_labels: Mapped[list] = mapped_column(JSON, default=lambda: ["Departamento", "Provincia", "Distrito", "Sector"])
+    territory_labels: Mapped[list] = mapped_column(
+        JSON, default=lambda: ["Departamento", "Provincia", "Distrito", "Sector"]
+    )
     review_days: Mapped[int] = mapped_column(Integer, default=7)
     case_threshold: Mapped[int] = mapped_column(Integer, default=5)
     logo: Mapped[bytes | None] = mapped_column(LargeBinary)
     logo_type: Mapped[str | None] = mapped_column(String(40))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
 
 class CatalogItem(Base):
@@ -97,7 +123,9 @@ class CatalogItem(Base):
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
     actor_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
     actor_role: Mapped[str] = mapped_column(String(20))
     action: Mapped[str] = mapped_column(String(60), index=True)

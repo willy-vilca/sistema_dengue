@@ -2,14 +2,24 @@ from datetime import datetime
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 Role = Literal["admin", "worker", "citizen"]
 Category = Literal["property_type", "space_type", "water_point_type", "education", "recommendation"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
 Password = Annotated[str, StringConstraints(min_length=10, max_length=128)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[a-zA-Z0-9_-]{1,40}$")]
-Phone = Annotated[str, StringConstraints(strip_whitespace=True, max_length=30, pattern=r"^[+0-9 ()-]*$")]
+Phone = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=30, pattern=r"^[+0-9 ()-]*$"),
+]
 
 
 class Strict(BaseModel):
@@ -75,7 +85,9 @@ class UserView(BaseModel):
 class SectorInput(Strict):
     name: Name
     code: Code
-    kind: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)] = "Sector"
+    kind: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)] = (
+        "Sector"
+    )
     parent_id: str | None = None
     active: bool = True
 
@@ -104,7 +116,9 @@ class InstitutionInput(Strict):
     map_lat: float = Field(ge=-90, le=90, allow_inf_nan=False)
     map_lng: float = Field(ge=-180, le=180, allow_inf_nan=False)
     map_zoom: int = Field(ge=1, le=19)
-    territory_labels: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)]] = Field(min_length=1, max_length=8)
+    territory_labels: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)]
+    ] = Field(min_length=1, max_length=8)
     review_days: int = Field(ge=1, le=365)
     case_threshold: int = Field(ge=5, le=1000)
 
@@ -113,7 +127,7 @@ class InstitutionInput(Strict):
     def valid_timezone(cls, value):
         try:
             ZoneInfo(value)
-        except (ZoneInfoNotFoundError, ValueError):
+        except ZoneInfoNotFoundError, ValueError:
             raise ValueError("Zona horaria IANA inválida") from None
         return value
 
@@ -160,6 +174,8 @@ class AuditView(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
     occurred_at: datetime
+    occurred_at_local: str = ""
+    timezone: str = ""
     actor_id: str | None
     actor_role: str
     action: str

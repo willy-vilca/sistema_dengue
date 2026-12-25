@@ -16,7 +16,7 @@ def get_engine():
     return create_engine(get_settings().database_url, pool_pre_ping=True)
 
 
-def get_db() -> Generator[Session, None, None]:
+def get_db() -> Generator[Session]:
     factory = sessionmaker(bind=get_engine(), expire_on_commit=False)
     with factory() as db:
         yield db

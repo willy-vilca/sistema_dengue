@@ -1,4 +1,5 @@
 """Idempotent initialization after migrations; no passwords in source code."""
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,9 +18,14 @@ def main():
             print("Administrador existente; no se modificó ninguna credencial.")
             return
         if not settings.bootstrap_admin_email or not settings.bootstrap_admin_password:
-            raise SystemExit("Define BOOTSTRAP_ADMIN_EMAIL y BOOTSTRAP_ADMIN_PASSWORD (10 caracteres mínimo).")
-        registration = Registration(name=settings.bootstrap_admin_name, email=settings.bootstrap_admin_email,
-                                    password=settings.bootstrap_admin_password)
+            raise SystemExit(
+                "Define BOOTSTRAP_ADMIN_EMAIL y BOOTSTRAP_ADMIN_PASSWORD (10 caracteres mínimo)."
+            )
+        registration = Registration(
+            name=settings.bootstrap_admin_name,
+            email=settings.bootstrap_admin_email,
+            password=settings.bootstrap_admin_password,
+        )
         create_user(db, registration, "admin", None, temporary=True)
         print("Administrador inicial creado; deberá cambiar su contraseña al ingresar.")
 

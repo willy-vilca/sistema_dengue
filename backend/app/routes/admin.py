@@ -1,30 +1,71 @@
+from zoneinfo import ZoneInfo
+
 from fastapi import APIRouter, Query
 from sqlalchemy import delete, func, or_, select
 
 from ..audit import record
 from ..errors import fail
 from ..models import AuditEvent, Sector, User, WorkerSector
-from ..schemas import Assignments, AuditView, CreateUser, ResetPassword, Role, UserEdit, UserView
+from ..schemas import (
+    Assignments,
+    AuditView,
+    CreateUser,
+    ResetPassword,
+    Role,
+    UserEdit,
+    UserView,
+)
 from ..security import Admin, Db, hash_password, revoke_sessions
-from ..services import assignment_ids, commit, create_user, ensure_admin_remains, find, invalidate_user_access, lock_administrator_changes, user_snapshot
+from ..services import (
+    assignment_ids,
+    commit,
+    create_user,
+    ensure_admin_remains,
+    find,
+    institution,
+    invalidate_user_access,
+    lock_administrator_changes,
+    user_snapshot,
+)
 
 router = APIRouter(prefix="/admin", tags=["Administración"])
 
 
 @router.get("/summary")
 def summary(auth: Admin, db: Db):
-    counts = dict(db.execute(select(User.role, func.count()).where(User.active.is_(True)).group_by(User.role)).all())
-    return {"citizens": counts.get("citizen", 0), "workers": counts.get("worker", 0),
-            "admins": counts.get("admin", 0), "sectors": db.scalar(select(func.count()).select_from(Sector).where(Sector.active.is_(True))),
-            "audit_events": db.scalar(select(func.count()).select_from(AuditEvent))}
+    counts = dict(
+        db.execute(
+            select(User.role, func.count()).where(User.active.is_(True)).group_by(User.role)
+        ).all()
+    )
+    return {
+        "citizens": counts.get("citizen", 0),
+        "workers": counts.get("worker", 0),
+        "admins": counts.get("admin", 0),
+        "sectors": db.scalar(
+            select(func.count()).select_from(Sector).where(Sector.active.is_(True))
+        ),
+        "audit_events": db.scalar(select(func.count()).select_from(AuditEvent)),
+    }
 
 
 @router.get("/users", response_model=list[UserView])
-def users(auth: Admin, db: Db, search: str = Query("", max_length=120), role: Role | None = None,
-          offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
+def users(
+    auth: Admin,
+    db: Db,
+    search: str = Query("", max_length=120),
+    role: Role | None = None,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+):
     stmt = select(User)
     if search:
-        stmt = stmt.where(or_(User.name.icontains(search, autoescape=True), User.email.icontains(search, autoescape=True)))
+        stmt = stmt.where(
+            or_(
+                User.name.icontains(search, autoescape=True),
+                User.email.icontains(search, autoescape=True),
+            )
+        )
     if role:
         stmt = stmt.where(User.role == role)
     return list(db.scalars(stmt.order_by(User.name, User.id).offset(offset).limit(limit)))
@@ -32,7 +73,14 @@ def users(auth: Admin, db: Db, search: str = Query("", max_length=120), role: Ro
 
 @router.post("/users", response_model=UserView, status_code=201)
 def new_user(payload: CreateUser, auth: Admin, db: Db):
-    return create_user(db, payload, payload.role, auth.user, temporary=True, case_access=payload.case_access)
+    return create_user(
+        db,
+        payload,
+        payload.role,
+        auth.user,
+        temporary=True,
+        case_access=payload.case_access,
+    )
 
 
 @router.patch("/users/{user_id}", response_model=UserView)
@@ -40,19 +88,40 @@ def edit_user(user_id: str, payload: UserEdit, auth: Admin, db: Db):
     lock_administrator_changes(db)
     user = find(db, User, user_id)
     if user.id == auth.user.id and (payload.role != "admin" or not payload.active):
-        fail(409, "self_lockout", "No puedes desactivar ni reducir los permisos de tu propia cuenta.")
+        fail(
+            409,
+            "self_lockout",
+            "No puedes desactivar ni reducir los permisos de tu propia cuenta.",
+        )
     ensure_admin_remains(db, user, payload.role, payload.active)
     email = str(payload.email).lower()
     if db.scalar(select(User.id).where(User.email == email, User.id != user.id)):
         fail(409, "email_exists", "Ya existe una cuenta con este correo.")
     before = user_snapshot(user)
+    before["name"] = user.name
+    email_changed = user.email != email
+    phone_changed = user.phone != (payload.phone or None)
     old_identity = (user.email, user.role, user.active, user.case_access)
     user.name, user.email, user.phone = payload.name, email, payload.phone or None
     user.role, user.active = payload.role, payload.active
     user.case_access = payload.case_access if user.role != "citizen" else False
     if old_identity != (user.email, user.role, user.active, user.case_access):
         invalidate_user_access(db, user)
-    record(db, auth.user, "user.updated", "user", user.id, before=before, after=user_snapshot(user), reason=payload.reason)
+    record(
+        db,
+        auth.user,
+        "user.updated",
+        "user",
+        user.id,
+        before=before,
+        after={
+            **user_snapshot(user),
+            "name": user.name,
+            "email_changed": email_changed,
+            "phone_changed": phone_changed,
+        },
+        reason=payload.reason,
+    )
     commit(db)
     return user
 
@@ -91,22 +160,56 @@ def assign(user_id: str, payload: Assignments, auth: Admin, db: Db):
     user = find(db, User, user_id)
     if user.role != "worker" or not user.active:
         fail(400, "not_worker", "Selecciona un trabajador activo.")
-    valid = set(db.scalars(select(Sector.id).where(Sector.id.in_(payload.sector_ids), Sector.active.is_(True))))
+    valid = set(
+        db.scalars(
+            select(Sector.id).where(Sector.id.in_(payload.sector_ids), Sector.active.is_(True))
+        )
+    )
     if valid != set(payload.sector_ids):
-        fail(422, "invalid_sectors", "Uno o más sectores no existen o están desactivados.")
+        fail(
+            422,
+            "invalid_sectors",
+            "Uno o más sectores no existen o están desactivados.",
+        )
     old = assignment_ids(db, user.id)
     db.execute(delete(WorkerSector).where(WorkerSector.worker_id == user.id))
     db.add_all(WorkerSector(worker_id=user.id, sector_id=i) for i in payload.sector_ids)
-    record(db, auth.user, "worker.sectors_assigned", "user", user.id,
-           before={"sector_ids": old}, after={"sector_ids": payload.sector_ids})
+    record(
+        db,
+        auth.user,
+        "worker.sectors_assigned",
+        "user",
+        user.id,
+        before={"sector_ids": old},
+        after={"sector_ids": payload.sector_ids},
+    )
     commit(db)
     return {"sector_ids": sorted(payload.sector_ids)}
 
 
 @router.get("/audit", response_model=list[AuditView])
-def audit(auth: Admin, db: Db, action: str | None = Query(None, max_length=60),
-          offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
+def audit(
+    auth: Admin,
+    db: Db,
+    action: str | None = Query(None, max_length=60),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+):
     stmt = select(AuditEvent)
     if action:
         stmt = stmt.where(AuditEvent.action == action)
-    return list(db.scalars(stmt.order_by(AuditEvent.occurred_at.desc(), AuditEvent.id).offset(offset).limit(limit)))
+    timezone = institution(db).timezone
+    events = db.scalars(
+        stmt.order_by(AuditEvent.occurred_at.desc(), AuditEvent.id).offset(offset).limit(limit)
+    )
+    return [
+        AuditView.model_validate(event).model_copy(
+            update={
+                "occurred_at_local": event.occurred_at.astimezone(ZoneInfo(timezone)).strftime(
+                    "%d/%m/%Y %H:%M"
+                ),
+                "timezone": timezone,
+            }
+        )
+        for event in events
+    ]
