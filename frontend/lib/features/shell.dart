@@ -1,0 +1,528 @@
+import 'package:flutter/material.dart';
+
+import '../core/api.dart';
+import '../core/components.dart';
+import '../core/session.dart';
+import '../core/theme.dart';
+import 'access.dart';
+import 'users.dart';
+import 'sectors.dart';
+import 'catalogs.dart';
+import 'institution.dart';
+import 'audit.dart';
+
+class _Destination {
+  const _Destination(this.label, this.icon, this.page);
+  final String label;
+  final IconData icon;
+  final Widget page;
+}
+
+class Workspace extends StatefulWidget {
+  const Workspace({super.key, required this.session});
+  final SessionController session;
+  @override
+  State<Workspace> createState() => _WorkspaceState();
+}
+
+class _WorkspaceState extends State<Workspace> {
+  int selected = 0;
+  SessionController get session => widget.session;
+  bool get admin => session.user!['role'] == 'admin';
+  bool get worker => session.user!['role'] == 'worker';
+  List<_Destination> get destinations => [
+    _Destination(
+      'Inicio',
+      Icons.dashboard_outlined,
+      Overview(session: session),
+    ),
+    if (admin)
+      _Destination(
+        'Usuarios',
+        Icons.people_outline,
+        UsersPage(api: session.api),
+      ),
+    if (admin || worker)
+      _Destination(
+        admin ? 'Sectores' : 'Mis sectores',
+        Icons.map_outlined,
+        SectorsPage(api: session.api, admin: admin),
+      ),
+    if (admin)
+      _Destination(
+        'Catálogos',
+        Icons.list_alt_outlined,
+        CatalogsPage(api: session.api),
+      ),
+    if (admin)
+      _Destination(
+        'Configuración',
+        Icons.settings_outlined,
+        InstitutionPage(session: session),
+      ),
+    if (admin)
+      _Destination('Auditoría', Icons.history, AuditPage(api: session.api)),
+    _Destination(
+      'Mi perfil',
+      Icons.account_circle_outlined,
+      ProfilePage(session: session),
+    ),
+  ];
+  Future<void> logout() async {
+    try {
+      await session.logout();
+    } catch (e) {
+      if (mounted) notifyUser(context, errorMessage(e));
+    }
+  }
+
+  Widget nav(List<_Destination> pages, {bool drawer = false}) => Container(
+    width: 250,
+    color: Colors.white,
+    child: SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 16, 24),
+            child: Row(
+              children: [
+                const BrandMark(),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        session.institution['name'] as String,
+                        style: Theme.of(context).textTheme.titleLarge,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        session.institution['locality'] as String,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: [
+                for (var i = 0; i < pages.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      selected: selected == i,
+                      selectedTileColor: mint,
+                      selectedColor: teal,
+                      leading: Icon(pages[i].icon),
+                      title: Text(pages[i].label),
+                      onTap: () {
+                        setState(() => selected = i);
+                        if (drawer) Navigator.pop(context);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+              title: Text(
+                session.user!['name'] as String,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(roleLabel(session.user!['role'] as String)),
+              trailing: IconButton(
+                tooltip: 'Cerrar sesión',
+                icon: const Icon(Icons.logout),
+                onPressed: logout,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) {
+    final pages = destinations;
+    if (selected >= pages.length) selected = 0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= 860;
+        final content = Column(
+          children: [
+            if (wide)
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 16,
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      pages[selected].label,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const Spacer(),
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 18,
+                      color: teal,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        session.institution['locality'] as String,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    StatusChip(
+                      true,
+                      onText: roleLabel(session.user!['role'] as String),
+                    ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: SingleChildScrollView(
+                key: ValueKey(selected),
+                padding: EdgeInsets.all(wide ? 28 : 16),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: pages[selected].page,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+        return Scaffold(
+          appBar: wide
+              ? null
+              : AppBar(
+                  title: Text(pages[selected].label),
+                  actions: [
+                    IconButton(
+                      tooltip: 'Cerrar sesión',
+                      icon: const Icon(Icons.logout),
+                      onPressed: logout,
+                    ),
+                  ],
+                ),
+          drawer: wide ? null : Drawer(child: nav(pages, drawer: true)),
+          body: wide
+              ? Row(
+                  children: [
+                    nav(pages),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: content),
+                  ],
+                )
+              : content,
+        );
+      },
+    );
+  }
+}
+
+class Overview extends StatefulWidget {
+  const Overview({super.key, required this.session});
+  final SessionController session;
+  @override
+  State<Overview> createState() => _OverviewState();
+}
+
+class _OverviewState extends State<Overview> {
+  Future<Json>? summary;
+  Future<List<Json>>? sectors;
+  String get role => widget.session.user!['role'] as String;
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  void load() {
+    if (role == 'admin') summary = widget.session.api.get('/admin/summary');
+    if (role == 'worker') sectors = widget.session.api.list('/sectors');
+  }
+
+  void refresh() => setState(load);
+  Widget metric(String label, dynamic value, IconData icon) => Panel(
+    child: Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: mint,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(icon, color: teal),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$value',
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                ),
+              ),
+              Text(label),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Container(
+        padding: const EdgeInsets.all(25),
+        decoration: BoxDecoration(
+          color: const Color(0xff103F36),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Hola, ${(widget.session.user!['name'] as String).split(' ').first}',
+                    style: const TextStyle(
+                      fontSize: 27,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    role == 'admin'
+                        ? 'Gestiona el acceso y la organización territorial.'
+                        : role == 'worker'
+                        ? 'Consulta tus asignaciones y mantén tu cuenta al día.'
+                        : 'Participa en la prevención del dengue desde tu comunidad.',
+                    style: const TextStyle(
+                      color: Color(0xffDDF6ED),
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            const BrandMark(size: 60, light: true),
+          ],
+        ),
+      ),
+      const SizedBox(height: 24),
+      if (role == 'admin') ...[
+        PageHeading(
+          'Resumen operativo',
+          'Indicadores actuales de acceso y administración.',
+          action: IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            onPressed: refresh,
+          ),
+        ),
+        AsyncPanel(
+          future: summary!,
+          retry: refresh,
+          builder: (v) => LayoutBuilder(
+            builder: (context, box) {
+              final width = box.maxWidth >= 720
+                  ? (box.maxWidth - 24) / 3
+                  : box.maxWidth >= 450
+                  ? (box.maxWidth - 12) / 2
+                  : box.maxWidth;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final m in [
+                    ('Ciudadanos', v['citizens'], Icons.groups_outlined),
+                    ('Trabajadores', v['workers'], Icons.badge_outlined),
+                    (
+                      'Administradores',
+                      v['admins'],
+                      Icons.admin_panel_settings_outlined,
+                    ),
+                    (
+                      'Sectores activos',
+                      v['sectors'],
+                      Icons.location_on_outlined,
+                    ),
+                    ('Eventos de auditoría', v['audit_events'], Icons.history),
+                  ])
+                    SizedBox(width: width, child: metric(m.$1, m.$2, m.$3)),
+                ],
+              );
+            },
+          ),
+        ),
+      ] else if (role == 'worker') ...[
+        PageHeading(
+          'Asignaciones',
+          'Sectores donde puedes operar.',
+          action: IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh),
+            onPressed: refresh,
+          ),
+        ),
+        AsyncPanel(
+          future: sectors!,
+          retry: refresh,
+          builder: (items) => items.isEmpty
+              ? const EmptyBox(
+                  'El administrador todavía no te ha asignado sectores.',
+                )
+              : Panel(
+                  child: Column(
+                    children: [
+                      for (final s in items)
+                        ListTile(
+                          leading: const Icon(
+                            Icons.location_on_outlined,
+                            color: teal,
+                          ),
+                          title: Text(s['name'] as String),
+                          subtitle: Text(s['kind'] as String),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+      ] else
+        Panel(
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(
+              Icons.verified_user_outlined,
+              color: teal,
+              size: 36,
+            ),
+            title: const Text('Tu cuenta está activa'),
+            subtitle: Text(
+              'Organización: ${widget.session.institution['name']}',
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key, required this.session});
+  final SessionController session;
+  @override
+  Widget build(BuildContext context) {
+    final u = session.user!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PageHeading(
+          'Mi perfil',
+          'Gestiona tus datos y la seguridad de tu cuenta.',
+        ),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(
+                radius: 30,
+                child: Icon(Icons.person_outline, size: 34),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                u['name'] as String,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(u['email'] as String),
+              const SizedBox(height: 6),
+              Text('Rol: ${roleLabel(u['role'] as String)}'),
+              Text('Teléfono: ${u['phone'] ?? 'Sin registrar'}'),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Editar perfil'),
+                    onPressed: () async {
+                      final result = await editDialog(
+                        context,
+                        'Editar perfil',
+                        [
+                          FieldSpec(
+                            'name',
+                            'Nombre completo',
+                            initial: u['name'],
+                            minLength: 2,
+                            maxLength: 120,
+                          ),
+                          FieldSpec(
+                            'phone',
+                            'Teléfono',
+                            initial: u['phone'],
+                            required: false,
+                            maxLength: 30,
+                          ),
+                        ],
+                        (v) async {
+                          await session.api.request(
+                            'PATCH',
+                            '/auth/profile',
+                            body: v,
+                          );
+                        },
+                      );
+                      if (result == true) await session.refreshUser();
+                    },
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.lock_outline),
+                    label: const Text('Cambiar contraseña'),
+                    onPressed: () => changePassword(context, session),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
