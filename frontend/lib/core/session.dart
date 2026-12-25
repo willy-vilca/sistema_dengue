@@ -19,9 +19,11 @@ class SessionController extends ChangeNotifier {
     'has_logo': false,
   };
   bool loading = true;
+  int institutionRevision = 0;
   String? startupError;
   Future<void> loadInstitution({bool notify = true}) async {
     institution = await api.get('/institution/public');
+    institutionRevision++;
     if (notify) notifyListeners();
   }
 

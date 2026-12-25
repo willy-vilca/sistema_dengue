@@ -13,6 +13,7 @@ ThemeData dengueTheme() {
   );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'DengueRoboto',
     colorScheme: colors,
     scaffoldBackgroundColor: pageBackground,
     textTheme: const TextTheme(

@@ -144,7 +144,7 @@ class _AccessPageState extends State<AccessPage> {
                   width: 44,
                   height: 44,
                   child: Image.network(
-                    widget.session.api.logoUrl,
+                    '${widget.session.api.logoUrl}?v=${widget.session.institutionRevision}',
                     errorBuilder: (_, _, _) => const BrandMark(),
                   ),
                 )

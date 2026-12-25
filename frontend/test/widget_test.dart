@@ -22,6 +22,7 @@ SessionController testSession(String role) {
           'audit_events': 4,
         }),
         200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
       );
     }
     if (request.url.path.endsWith('/sectors')) {
@@ -37,6 +38,7 @@ SessionController testSession(String role) {
           },
         ]),
         200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
       );
     }
     if (request.url.path.endsWith('/users')) return http.Response('[]', 200);
@@ -54,6 +56,7 @@ SessionController testSession(String role) {
           },
         ]),
         200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
       );
     }
     if (request.url.path.endsWith('/audit')) {
@@ -69,6 +72,7 @@ SessionController testSession(String role) {
           },
         ]),
         200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
       );
     }
     return http.Response(
@@ -86,6 +90,7 @@ SessionController testSession(String role) {
         'case_threshold': 5,
       }),
       200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
     );
   });
   return SessionController(
@@ -168,7 +173,12 @@ void main() {
         find.descendant(of: find.byType(Drawer), matching: find.text(entry.$1)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(entry.$2), findsWidgets);
+      expect(
+        find.text(entry.$2),
+        findsWidgets,
+        reason:
+            'Pantalla ${entry.$1}: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).join(' | ')}',
+      );
       expect(tester.takeException(), isNull, reason: entry.$1);
     }
   });

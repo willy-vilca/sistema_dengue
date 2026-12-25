@@ -88,7 +88,17 @@ class _WorkspaceState extends State<Workspace> {
               padding: const EdgeInsets.fromLTRB(20, 24, 16, 24),
               child: Row(
                 children: [
-                  const BrandMark(),
+                  if (session.institution['has_logo'] == true)
+                    SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Image.network(
+                        '${session.api.logoUrl}?v=${session.institutionRevision}',
+                        errorBuilder: (_, _, _) => const BrandMark(),
+                      ),
+                    )
+                  else
+                    const BrandMark(),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -138,19 +148,34 @@ class _WorkspaceState extends State<Workspace> {
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.all(12),
-              child: ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                title: Text(
-                  session.user!['name'] as String,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(roleLabel(session.user!['role'] as String)),
-                trailing: IconButton(
-                  tooltip: 'Cerrar sesión',
-                  icon: const Icon(Icons.logout),
-                  onPressed: logout,
-                ),
+              child: Row(
+                children: [
+                  const CircleAvatar(child: Icon(Icons.person_outline)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          session.user!['name'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          roleLabel(session.user!['role'] as String),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Cerrar sesión',
+                    icon: const Icon(Icons.logout),
+                    onPressed: logout,
+                  ),
+                ],
               ),
             ),
           ],
