@@ -2,7 +2,7 @@
 
 Sistema configurable de prevención comunitaria, control larvario y gestión territorial del dengue. Aplicación Android para ciudadanos y trabajadores, portal web para administración y API compartida con PostgreSQL.
 
-Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) pendiente de iniciar. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md` y `docs/fases/fase-02.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
+Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) cerrada y aprobada; Fase 4 (inspecciones de campo) habilitada. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md`, `docs/fases/fase-02.md` y `docs/fases/fase-03.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
 
 ## Estructura
 
@@ -44,6 +44,12 @@ La Fase 2 incorpora sectores con perímetros GeoJSON configurables, padrón geor
 - `MAP_TILE_URL`: plantilla HTTPS del proveedor cartográfico (por defecto OpenStreetMap).
 - `MAP_TILES_ENABLED`: `true` para utilizar el mapa base o `false` para deshabilitar las teselas. En ambos casos los perímetros, marcadores autorizados, fichas y coordenadas permanecen disponibles si el backend está conectado. El proveedor externo requiere internet; no se garantiza una disponibilidad permanente.
 - Atribución de [OpenStreetMap](https://www.openstreetmap.org/copyright) y [política del proveedor](https://operations.osmfoundation.org/policies/tiles/). No se realiza precarga masiva; solo teselas visibles, con caché acotada en Android y caché de navegador.
+
+### Prevención ciudadana
+
+Desde Mi vivienda → Ver ficha → Puntos de agua y revisión se declara el inventario de puntos por espacio, se adjunta evidencia opcional no clínica, se realizan cambios con historial y se confirma una revisión de todos los espacios. El estado y los indicadores comunitarios se calculan en el backend. La frecuencia de revisión es configurable (días); los avisos en la app se recalculan con el inventario y la fecha vigente. Para volver al tutorial se utiliza Aprender y prevenir. Los estados son declaraciones preventivas, no verificación de campo ni certificación sanitaria. El titular puede autorizar expresamente un marcador de ubicación y, por separado, su estado preventivo, ambos revocables. Las fotos sanitizadas se almacenan en la BD y requieren acceso autorizado al inmueble.
+
+Rutas API: `/prevention/tutorial`, `/prevention/alerts`, `/properties/{id}/prevention`, `/properties/{id}/points`, `/properties/{id}/reviews` y sus historiales. La especificación OpenAPI documenta solicitudes y estados. Aplicar `alembic upgrade head` antes de ejecutar la versión nueva.
 
 Opcionalmente, en un entorno de demostración aislado, después del bootstrap se pueden crear dos sectores e inmuebles **ficticios** sin datos reales:
 
