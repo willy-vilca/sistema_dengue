@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from .audit import record
 from .errors import fail
-from .models import CatalogItem, Institution, User, WorkerSector
+from .models import CatalogItem, Institution, User, WorkerSector, utcnow
 from .schemas import Registration
 from .security import hash_password, revoke_sessions
 
@@ -84,8 +84,30 @@ def ensure_admin_remains(db: Session, user: User, next_role: str, next_active: b
             fail(409, "last_admin", "Debe permanecer al menos un administrador activo.")
 
 
-def invalidate_user_access(db: Session, user: User):
+def invalidate_user_access(db: Session, user: User, actor: User):
     revoke_sessions(db, user.id)
+    if user.role != "citizen" or not user.active:
+        from .territory_models import Property
+
+        for value in db.scalars(
+            select(Property).where(
+                Property.primary_citizen_id == user.id, Property.share_location.is_(True)
+            )
+        ):
+            value.share_location = False
+            value.version += 1
+            value.updated_by = actor.id
+            value.updated_at = utcnow()
+            record(
+                db,
+                actor,
+                "property.consent_revoked",
+                "property",
+                value.id,
+                before={"share_location": True},
+                after={"share_location": False},
+                reason="Cambio de estado o rol del titular",
+            )
     if user.role != "worker":
         db.execute(delete(WorkerSector).where(WorkerSector.worker_id == user.id))
 

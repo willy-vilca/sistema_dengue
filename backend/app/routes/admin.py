@@ -106,7 +106,7 @@ def edit_user(user_id: str, payload: UserEdit, auth: Admin, db: Db):
     user.role, user.active = payload.role, payload.active
     user.case_access = payload.case_access if user.role != "citizen" else False
     if old_identity != (user.email, user.role, user.active, user.case_access):
-        invalidate_user_access(db, user)
+        invalidate_user_access(db, user, auth.user)
     record(
         db,
         auth.user,

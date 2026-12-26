@@ -84,7 +84,7 @@ class UserView(BaseModel):
 
 class SectorInput(Strict):
     name: Name
-    code: Code
+    code: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[a-zA-Z0-9_-]{1,32}$")]
     kind: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)] = (
         "Sector"
     )

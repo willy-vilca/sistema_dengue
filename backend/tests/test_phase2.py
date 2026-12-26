@@ -319,3 +319,66 @@ def test_concurrent_duplicate_and_resolution(client, world):
         {"canonical_id": value["id"], "reason": "Duplicado confirmado", "version": dup["version"]},
     )
     assert archived["status"] == "archived" and archived["duplicate_of_id"] == value["id"]
+
+
+def test_location_move_revokes_consent_and_worker_write(client, world):
+    p = payload(world, "Movimiento", lat=-13.993, lng=-75.693)
+    value = send(client, "POST", "/properties", world["owner"], p, 201)
+    shared = send(
+        client,
+        "PATCH",
+        f"/properties/{value['id']}/share",
+        world["owner"],
+        {"version": value["version"], "share_location": True},
+    )
+    edit = {k: v for k, v in p.items() if k != "request_id"}
+    edit.update(
+        version=shared["version"],
+        reason="Corrección de ubicación",
+        latitude=-13.9925,
+        longitude=-75.6925,
+    )
+    edit["spaces"] = [
+        {k: s[k] for k in ("id", "type_id", "name", "floor")} for s in shared["spaces"]
+    ]
+    updated = send(client, "PUT", f"/properties/{value['id']}", world["worker"], edit)
+    assert updated["share_location"] is False
+    assert updated["updated_at_local"] and updated["timezone"] == "America/Lima"
+    edit.update(version=updated["version"], sector_id=world["sectors"][1]["id"], longitude=-75.665)
+    send(client, "PUT", f"/properties/{value['id']}", world["worker"], edit, 403)
+    send(client, "PUT", f"/properties/{value['id']}", world["owner"], edit, 403)
+    moved = send(client, "PUT", f"/properties/{value['id']}", world["admin"], edit)
+    assert moved["sector_id"] == world["sectors"][1]["id"]
+    send(client, "GET", f"/properties/{value['id']}", world["worker"], status=404)
+    events = send(client, "GET", f"/properties/{value['id']}/history", world["owner"])
+    assert any(
+        e["action"] == "property.updated" and e["role"] == "worker" and e["occurred_at_local"]
+        for e in events
+    )
+
+
+def test_overlap_warning_and_demo_seed(client, world, test_engine):
+    send(
+        client,
+        "POST",
+        "/sectors",
+        world["admin"],
+        {
+            "name": "Sector de intersección",
+            "code": "QA-OVERLAP",
+            "boundary": polygon(-75.7, -14, 0.004),
+        },
+        201,
+    )
+    p = payload(world, "Advertencia", lat=-13.999, lng=-75.699)
+    location = {k: p[k] for k in ("sector_id", "address", "latitude", "longitude")}
+    match = send(client, "POST", "/properties/check-location", world["owner"], location)
+    assert "Sector de intersección" in match["overlapping_sectors"]
+    from app.seed_demo import seed_demo
+    from app.territory_models import Property
+
+    with Session(test_engine, expire_on_commit=False) as db:
+        seed_demo(db)
+        count = len(list(db.scalars(select(Property.id))))
+        seed_demo(db)
+        assert len(list(db.scalars(select(Property.id)))) == count

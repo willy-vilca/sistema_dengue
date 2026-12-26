@@ -140,7 +140,11 @@ def property_status(property_id: str, payload: PropertyStatus, auth: Admin, db: 
         if not sector.active:
             fail(409, "inactive_sector", "Reactiva el sector antes de recuperar el inmueble.")
         require_contains(sector.boundary, value.latitude, value.longitude)
-        if duplicate_candidates(db, value, value.id):
+        if (
+            payload.status == "active"
+            and value.status != "active"
+            and duplicate_candidates(db, value, value.id)
+        ):
             fail(409, "possible_duplicate", "Revisa los posibles duplicados antes de reactivar.")
     before = property_snapshot(value)
     value.status = payload.status

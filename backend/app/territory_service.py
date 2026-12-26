@@ -237,6 +237,13 @@ def update_property(db, user, value, payload):
         guard_duplicate(db, user, payload, value.id)
     category_item(db, payload.property_type_id, "property_type", value.property_type_id)
     before = property_snapshot(value)
+    # Consent is specific to the previously declared location; moving it requires fresh consent.
+    if (value.sector_id, value.latitude, value.longitude) != (
+        payload.sector_id,
+        payload.latitude,
+        payload.longitude,
+    ):
+        value.share_location = False
     write_property_fields(value, payload)
     save_spaces(db, user, value, payload.spaces)
     increment(value, user)
