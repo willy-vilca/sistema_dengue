@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException
 
 from .config import get_settings
 from .db import get_engine
-from .routes import admin, auth, configuration, territory
+from .routes import admin, auth, configuration, prevention, territory
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -101,5 +101,5 @@ def health():
         return JSONResponse({"status": "unavailable"}, status_code=503)
 
 
-for router in (auth.router, admin.router, configuration.router, territory.router):
+for router in (auth.router, admin.router, configuration.router, territory.router, prevention.router):
     app.include_router(router, prefix="/api/v1")

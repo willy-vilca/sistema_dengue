@@ -4,13 +4,15 @@ from unicodedata import combining, normalize
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from .audit import record
 from .errors import fail
 from .geometry import contains, distance_m, require_contains
 from .models import AuditEvent, CatalogItem, Sector, User, utcnow
+from .prevention_metrics import aggregate, summaries
+from .prevention_models import WaterPoint
 from .security import allowed_sector_ids
 from .services import find, institution, lock_administrator_changes
 from .territory_models import HouseholdLink, Property, PropertySpace
@@ -116,6 +118,7 @@ def property_snapshot(value):
             "property_type_id",
             "version",
             "share_location",
+            "share_prevention",
             "duplicate_of_id",
         )
     }
@@ -127,6 +130,7 @@ def save_spaces(db, user, value, requested):
         for s in db.scalars(select(PropertySpace).where(PropertySpace.property_id == value.id))
     }
     retained = set()
+    changed = False
     for item in requested:
         old = existing.get(item.id) if item.id else None
         if item.id and old is None:
@@ -136,11 +140,13 @@ def save_spaces(db, user, value, requested):
         if old:
             retained.add(old.id)
             if not old.active or any(getattr(old, k) != v for k, v in fields.items()):
+                changed = True
                 for key, field in fields.items():
                     setattr(old, key, field)
                 old.active, old.updated_by = True, user.id
                 record(db, user, "space.updated", "property", value.id, after={"space_id": old.id})
         else:
+            changed = True
             space = PropertySpace(
                 property_id=value.id, **fields, created_by=user.id, updated_by=user.id
             )
@@ -149,8 +155,20 @@ def save_spaces(db, user, value, requested):
             record(db, user, "space.created", "property", value.id, after={"space_id": space.id})
     for old in existing.values():
         if old.id not in retained and old.active:
+            if db.scalar(
+                select(WaterPoint.id)
+                .where(WaterPoint.space_id == old.id, WaterPoint.status != "eliminated")
+                .limit(1)
+            ):
+                fail(
+                    409,
+                    "space_has_points",
+                    "Traslada o elimina los puntos activos antes de retirar el espacio.",
+                )
+            changed = True
             old.active, old.updated_by = False, user.id
             record(db, user, "space.archived", "property", value.id, after={"space_id": old.id})
+    return changed
 
 
 def write_property_fields(value, payload):
@@ -244,8 +262,11 @@ def update_property(db, user, value, payload):
         payload.longitude,
     ):
         value.share_location = False
+        value.share_prevention = False
+    floors_changed = value.floors != payload.floors
     write_property_fields(value, payload)
-    save_spaces(db, user, value, payload.spaces)
+    if save_spaces(db, user, value, payload.spaces) or floors_changed:
+        value.prevention_revision += 1
     increment(value, user)
     record(
         db,
@@ -263,7 +284,7 @@ def institutional_date(value, zone):
     return value.astimezone(ZoneInfo(zone)).strftime("%d/%m/%Y %H:%M")
 
 
-def summary(value, sector_name, type_label, zone):
+def summary(value, sector_name, type_label, zone, prevention=None):
     return {
         **{
             k: getattr(value, k)
@@ -289,7 +310,12 @@ def summary(value, sector_name, type_label, zone):
         "created_at_local": institutional_date(value.created_at, zone),
         "updated_at_local": institutional_date(value.updated_at, zone),
         "timezone": zone,
-        "prevention_status": "not_evaluated",
+        "prevention_status": prevention["status"] if prevention else "not_evaluated",
+        "prevention_counts": (
+            {key: prevention[key] for key in ("active", "protected", "risk", "pending")}
+            if prevention
+            else None
+        ),
     }
 
 
@@ -300,10 +326,12 @@ def detail(db, user, value):
         sector.name,
         find(db, CatalogItem, value.property_type_id).label,
         institution(db).timezone,
+        summaries(db, [value], institution(db).review_days)[value.id],
     )
     result.update(
         {
             "share_location": value.share_location,
+            "share_prevention": value.share_prevention,
             "can_share": user.role == "citizen"
             and value.primary_citizen_id == user.id
             and value.status == "active",
@@ -397,9 +425,10 @@ def list_properties(db, user, *, sector_id, status, search, offset, limit):
         .order_by(Property.updated_at.desc(), Property.id)
         .offset(offset)
         .limit(limit)
-    )
-    zone = institution(db).timezone
-    return [summary(*row, zone) for row in rows]
+    ).all()
+    config = institution(db)
+    states = summaries(db, [row[0] for row in rows], config.review_days)
+    return [summary(*row, config.timezone, states[row[0].id]) for row in rows]
 
 
 def map_data(db, user, sector_id, layer):
@@ -421,13 +450,13 @@ def map_data(db, user, sector_id, layer):
     if sector_id:
         sectors = [s for s in sectors if s.id == sector_id]
     ids = [s.id for s in sectors]
-    counts = dict(
-        db.execute(
-            select(Property.sector_id, func.count(Property.id))
-            .where(Property.status == "active", Property.sector_id.in_(ids))
-            .group_by(Property.sector_id)
-        ).all()
+    all_homes = list(
+        db.scalars(select(Property).where(Property.status == "active", Property.sector_id.in_(ids)))
     )
+    states = summaries(db, all_homes, institution(db).review_days)
+    by_sector = {sid: [] for sid in ids}
+    for home in all_homes:
+        by_sector[home.sector_id].append(home)
     markers = []
     if layer == "properties":
         for p in db.scalars(
@@ -441,6 +470,7 @@ def map_data(db, user, sector_id, layer):
                     "code": p.code,
                     "sector_id": p.sector_id,
                     "kind": "authorized",
+                    "prevention_status": states[p.id]["status"],
                 }
             )
         if user.role == "citizen":
@@ -459,15 +489,17 @@ def map_data(db, user, sector_id, layer):
                 )
                 .limit(2000)
             ):
-                markers.append({"latitude": p.latitude, "longitude": p.longitude, "kind": "shared"})
+                marker = {"latitude": p.latitude, "longitude": p.longitude, "kind": "shared"}
+                if p.share_prevention:
+                    marker["prevention_status"] = states[p.id]["status"]
+                markers.append(marker)
     return {
         "sectors": [
             {
                 "id": s.id,
                 "name": s.name,
                 "boundary": s.boundary,
-                "registered": counts.get(s.id, 0),
-                "evaluated": 0,
+                **aggregate(by_sector[s.id], states),
             }
             for s in sectors
         ],

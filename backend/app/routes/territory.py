@@ -150,6 +150,7 @@ def property_status(property_id: str, payload: PropertyStatus, auth: Admin, db: 
     value.status = payload.status
     if value.status != "active":
         value.share_location = False
+        value.share_prevention = False
     increment(value, auth.user)
     record(
         db,
@@ -181,6 +182,7 @@ def share_property(property_id: str, payload: ShareInput, auth: Current, db: Db)
         )
     before = property_snapshot(value)
     value.share_location = payload.share_location
+    value.share_prevention = payload.share_location and payload.share_prevention
     increment(value, auth.user)
     record(
         db,
@@ -206,6 +208,7 @@ def resolve_duplicate(property_id: str, payload: DuplicateResolution, auth: Admi
         fail(409, "has_duplicates", "El inmueble ya es registro principal de otros duplicados.")
     before = property_snapshot(value)
     value.status, value.duplicate_of_id, value.share_location = "archived", canonical.id, False
+    value.share_prevention = False
     increment(value, auth.user)
     record(
         db,
@@ -355,6 +358,7 @@ def decide_link(link_id: str, payload: LinkDecision, auth: Admin, db: Db):
         increment(value, auth.user)
     if payload.status == "revoked" and value.primary_citizen_id == citizen.id:
         value.primary_citizen_id, value.share_location = None, False
+        value.share_prevention = False
         increment(value, auth.user)
     record(
         db,

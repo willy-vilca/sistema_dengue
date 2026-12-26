@@ -60,6 +60,7 @@ class PropertyStatus(Strict):
 
 class ShareInput(Strict):
     share_location: bool
+    share_prevention: bool = False
     version: int = Field(ge=1)
 
 

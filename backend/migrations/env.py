@@ -4,6 +4,7 @@ from app.config import get_settings
 from app.db import Base
 from app import models  # noqa: F401
 from app import territory_models  # noqa: F401
+from app import prevention_models  # noqa: F401
 
 target_metadata = Base.metadata
 
