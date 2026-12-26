@@ -2,7 +2,7 @@
 
 Sistema configurable de prevención comunitaria, control larvario y gestión territorial del dengue. Aplicación Android para ciudadanos y trabajadores, portal web para administración y API compartida con PostgreSQL.
 
-Actualmente: Fase 1 (cimientos y configuración) cerrada y aprobada. La matriz de alcance, pruebas y evidencias de aceptación se registra en `docs/fases/fase-01.md`. La Fase 2 (territorio, mapas y padrón) aún no se ha iniciado. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
+Actualmente: Fase 1 (cimientos y configuración) cerrada y aprobada. Fase 2 (territorio, mapas y padrón) implementada, en verificación de cierre. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md` y `docs/fases/fase-02.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
 
 ## Estructura
 
@@ -36,6 +36,22 @@ La migración instala el esquema. El bootstrap crea la configuración inicial, c
 - Estado del backend: `http://127.0.0.1:8000/health`.
 - API OpenAPI/Swagger: `http://127.0.0.1:8000/docs`.
 - API versionada: `/api/v1`.
+
+### Territorio y cartografía
+
+La Fase 2 incorpora sectores con perímetros GeoJSON configurables, padrón georreferenciado, pisos y espacios por inmueble, búsqueda, vínculos, detección de duplicados, historial y mapa por rol. Los puntos pueden registrarse por GPS (permiso de primer plano), por selección en mapa o por coordenadas manuales; no requiere geocodificación. Las viviendas ajenas no muestran datos privados: se comparten únicamente marcadores voluntarios sin identidad y agregados del sector.
+
+- `MAP_TILE_URL`: plantilla HTTPS del proveedor cartográfico (por defecto OpenStreetMap).
+- `MAP_TILES_ENABLED`: `true` para utilizar el mapa base o `false` para deshabilitar las teselas. En ambos casos los perímetros, marcadores autorizados, fichas y coordenadas permanecen disponibles si el backend está conectado. El proveedor externo requiere internet; no se garantiza una disponibilidad permanente.
+- Atribución de [OpenStreetMap](https://www.openstreetmap.org/copyright) y [política del proveedor](https://operations.osmfoundation.org/policies/tiles/). No se realiza precarga masiva; solo teselas visibles, con caché acotada en Android y caché de navegador.
+
+Opcionalmente, en un entorno de demostración aislado, después del bootstrap se pueden crear dos sectores e inmuebles **ficticios** sin datos reales:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.seed_demo --confirm-synthetic
+```
+
+La semilla es idempotente y no se ejecuta automáticamente ni debe aplicarse a una base de producción. Configurar previamente `DATABASE_URL` de la instancia de pruebas.
 
 En otra terminal, desde la raíz:
 
