@@ -1,6 +1,6 @@
 # Fase 2 — Territorio, mapas y padrón
 
-**Fecha de revisión:** 25/12/2026. **Estado:** implementación terminada; verificación final de la compilación Android corregida y del proveedor cartográfico pendiente.
+**Fecha de revisión:** 26/12/2026. **Estado:** implementación terminada; APK corregido íntegro y firmado, cartografía real y persistencia verificadas en portal/API. Pendiente repetir el recorrido de aceptación con el APK corregido en el emulador.
 
 **Línea base:** `Dengue360_Alcance_y_Plan_de_Desarrollo.docx`, sección 5.2, RF-T01–T07, RNF-02/03/04/08, TP-03 y TP-13; `AGENTS.md` y prompt maestro. Fase 1 conservada (`fase-01-cerrada`).
 
@@ -9,7 +9,7 @@
 | Requisito | Implementación y comprobación | Estado |
 |---|---|---|
 | RF-T01 | Sectores jerárquicos configurables; editor visual de perímetro, validación de polígonos, pertenencia y solapamientos. Impide desactivar/reducir un sector dejando inmuebles activos fuera. Dos sectores ficticios creados mediante semilla y edición real de perímetro en portal. | Aprobado |
-| RF-T02 | Mapa Mercator con teselas configurables, zoom, desplazamiento, agrupación, GPS, centrado, filtros, perímetro y capas padrón/resumen. Atribución visible. En portal se comprobó abrir la ficha correcta desde marcador, cambiar capa y filtrar; APK abrió su ficha desde GPS. El defecto de actualización de filtros en debug fue reproducido y corregido con regresión automatizada. | Pendiente repetir en APK actualizado y proveedor habilitado |
+| RF-T02 | Mapa Mercator con teselas configurables, zoom, desplazamiento, agrupación, GPS, centrado, filtros, perímetro y capas padrón/resumen. Atribución visible. En portal se comprobó abrir la ficha correcta desde marcador, cambiar capa y filtrar; APK abrió su ficha desde GPS. El defecto de actualización de filtros en debug fue reproducido y corregido con regresión automatizada. | Portal con proveedor real aprobado; repetir en APK actualizado |
 | RF-T03 | Registro por ciudadano, trabajador y administrador autorizado; dirección/referencia, coordenadas GPS o manual, tipo y código único. API y APK real: inmueble manual por trabajador e inmueble GPS por ciudadano; mismo registro visible para roles autorizados. | Aprobado |
 | RF-T04 | Ficha, pisos y espacios configurables; edición, fecha/actor, conservación lógica e historial. API verificó cambios y versiones; portal mostró dos espacios de diferentes pisos; APK guardó dos pisos y un espacio personalizado. | Aprobado |
 | RF-T05 | Coincidencias por distancia/dirección sin datos privados; solicitudes de vínculo mediante código o coincidencia; aprobación/rechazo/revocación y resolución administrativa de duplicados. API real y pruebas de integración comprobaron acceso permitido y denegado. | Aprobado |
@@ -18,7 +18,7 @@
 | RNF-02 | Mínimo privilegio, ámbito por sector, consentimiento revocable, retiro al mover inmueble/cambiar responsable, no exposición de identidad ni historial vecino. Pruebas API de accesos directos, listas y mapas. Datos ficticios de QA aislados. | Aprobado en alcance de Fase 2 |
 | RNF-03 | Transacciones, restricciones de unicidad/idempotencia, versión de edición, validación de coordenadas/geometrías, archivo lógico, auditoría sin secretos. Pruebas de duplicidad concurrente, edición y geometría inválida. | Aprobado |
 | RNF-04 | Interfaz responsive con formularios guiados, etiquetas, leyenda texto/icono, mensajes de carga/error y contingencia. Recorrido Android y web; regresiones de tamaño estrecho y actualización. | Aprobado en alcance funcional; repetición APK pendiente |
-| RNF-08 | Atribución OSM visible, proveedor HTTPS configurable, caché acotada de Android según cabeceras, caché de navegador, vista sin teselas; recursos y licencias descritos abajo. | Contingencia aprobada; verificar proveedor habilitado |
+| RNF-08 | Atribución OSM visible, proveedor HTTPS configurable, caché acotada de Android según cabeceras, caché de navegador, vista sin teselas; recursos y licencias descritos abajo. | Portal con proveedor real y contingencia aprobados; verificar en APK corregido |
 
 ## Escenarios de aceptación
 
@@ -30,15 +30,17 @@
 - API contra servidor HTTP real: detección de duplicados, solicitud/aprobación/revocación de vínculo, consentimiento revocable, trabajador no accede a otro sector, ciudadano no accede directamente a la ficha de otro propietario. Las pruebas de integración complementan rechazo de vínculo, concurrencia, validación, archivo, límites, cambio de responsable y privacidad.
 - Portal: selección de capa resumen sin marcadores particulares y filtro de sector A. El APK debug reveló una aserción de Flutter al actualizar algunas pantallas (`setState` devolvía un `Future`); se corrigió en mapa, vínculos, reintentos del registro/padrón y pantallas de configuración existentes. La regresión automatizada demuestra centrado en un sector distante del centro institucional, cambio de capa y refresco sin excepción. Tras recompilar el portal, se volvió a comprobar la ficha del inmueble GPS creado en Android con las mismas coordenadas, espacio e historial.
 
-**Resultado:** los flujos de datos y privacidad fueron aprobados; pendiente repetir filtro/centrado sobre APK recompilado antes del cierre oficial.
+- Tras reinicio del backend el 26/12/2026, los tres roles conservaron el registro GPS, coordenadas, dos pisos, espacio e historial; el manual también persistió, el trabajador mantuvo acceso y el ciudadano ajeno recibió HTTP 404. En el portal actualizado, con OSM habilitado, se filtró por el sector A, se centró al zoom 16 y se mostraron sus tres inmuebles; el marcador GPS abrió su ficha exacta.
+
+**Resultado:** flujos de datos y privacidad, persistencia y mapa web con proveedor real aprobados; pendiente repetir filtro/centrado sobre APK recompilado antes del cierre oficial.
 
 ### TP-13 — Contingencia de GPS y proveedor
 
 - Permiso de ubicación solicitado solamente al pulsar GPS. En el APK real se denegó; la interfaz informó que GPS no estaba disponible y sostuvo selección manual/coordenadas. Se permitió después y se obtuvo la posición ficticia en Ica. Registro manual comprobado en API y test de formulario Flutter.
 - Proveedor desactivado de forma intencional (`MAP_TILES_ENABLED=false`) para simular no disponibilidad: el mapa mostró cuadrícula, perímetros, marcadores, controles y atribución, y fue posible consultar ficha/listado y guardar inmueble. Portal y APK real verificados. No se anuncia modo completamente offline: el backend y PostgreSQL deben estar disponibles para guardar/consultar datos.
-- Proveedor configurado por defecto `https://tile.openstreetmap.org/{z}/{x}/{y}.png`; pantalla de cartografía y atribución implementadas. Queda verificar la descarga/renderización real con proveedor habilitado y comprobar los registros después del reinicio. 
+- Proveedor configurado por defecto `https://tile.openstreetmap.org/{z}/{x}/{y}.png`; pantalla de cartografía y atribución implementadas. Se comprobó el 26/12/2026 que el portal descarga/renderiza las teselas reales: calles, caminos y toponimia visibles, con perímetros, marcadores y atribución. Los datos e historial se conservaron tras reinicio del backend. Pendiente observar cartografía real en el APK actualizado.
 
-**Resultado:** contingencias de permiso y mapa aprobadas; prueba del servicio cartográfico real pendiente.
+**Resultado:** contingencias de permiso y mapa aprobadas; servicio cartográfico real aprobado en portal web; pendiente APK corregido.
 
 ## Verificaciones y evidencias
 
@@ -48,9 +50,9 @@
 | API | 15 pruebas pytest (7 regresiones de Fase 1 + 8 nuevas), Ruff sin incidencias. |
 | Flutter | 10 pruebas aprobadas (5 regresiones de Fase 1 + 5 de territorio, incluida regresión del centrado). Analizador Dart sin incidencias. |
 | Portal web | Build release compilado y recorrido real con Uvicorn local y PostgreSQL QA. Recompilación tras corrección exitosa, portal actualizado consultó la ficha GPS de Android correctamente. |
-| Android | APK inicial de Fase 2 compilado, ZIP/CRC y firma v2 válidos, instalado y ejecutado en emulador API 37. APK final corregido por recompilar y repetir aceptación. |
+| Android | APK inicial de Fase 2 compilado, ZIP/CRC y firma v2 válidos, instalado y ejecutado en emulador API 37. APK corregido compilado y verificado en integridad/firma; repetición de aceptación pendiente debido a la falta de respuesta ADB del emulador. |
 | TP-03 por HTTP | Registro manual, validación, aislamiento, vínculo y consentimiento, aprobado. |
-| TP-13 | Contingencia de GPS/mapa comprobada en móvil y web; proveedor real pendiente. |
+| TP-13 | Contingencia de GPS/mapa comprobada en móvil y web; proveedor real comprobado en portal. |
 
 **Evidencias locales:** `docs/evidence/local/fase-02/` (excluidas de Git). Solo datos ficticios; se utilizó esquema QA aislado, separado de los registros locales ordinarios. No se versionan credenciales, capturas privadas, bases ni APK.
 
@@ -60,8 +62,9 @@
 | `10-android-ciudadano-inicio.png`–`18-android-gps-ficha.png` | Ciudadano, registro, permiso denegado, GPS, espacios, guardado y ficha. |
 | `19-android-mapa-ciudadano.png`–`24-android-sector-centro-verificacion.png` | Mapa comunitario sin proveedor, filtro y ficha desde marcador GPS. La prueba de centrado detectó el defecto de actualización corregido posteriormente. |
 | `tp-03-api-http.txt` | Escenario de aceptación sobre servidor local y datos sintéticos. |
+| `25-final-persistencia-apk.txt` | Persistencia de ambos inmuebles y permisos tras reinicio, integridad/firma APK corregido y verificación visual del proveedor real en portal. |
 
-APK inicial verificado (anterior a la última corrección): `frontend/build/app/outputs/flutter-apk/app-debug.apk`, compilado el 25/12/2026 19:42:55, 182 320 128 bytes, SHA-256 `288B228AB340E11166BF75F236AEE7E28B55C3E2C7017A9CFB77A2DAAD3C335C`. ID `pe.dengue360.dengue360`; versión 0.1.0+1; min SDK 24, target 36; arm64-v8a, armeabi-v7a, x86_64. Se registrará aquí el APK corregido al verificarlo. No es aún la distribución final release.
+APK inicial verificado (anterior a la última corrección): `frontend/build/app/outputs/flutter-apk/app-debug.apk`, compilado el 25/12/2026 19:42:55, 182 320 128 bytes, SHA-256 `288B228AB340E11166BF75F236AEE7E28B55C3E2C7017A9CFB77A2DAAD3C335C`. ID `pe.dengue360.dengue360`; versión 0.1.0+1; min SDK 24, target 36; arm64-v8a, armeabi-v7a, x86_64. **APK corregido:** compilado el 26/12/2026 10:58:09, 182 319 985 bytes, SHA-256 `AFC08B3CBBBF32992B52B7D694956A4CF54B0C41CF6A4C422382D31730DBDA51`. ZIP/CRC correcto, firma v2 válida (un firmante); ID, versión, SDK, ABIs y permisos GPS sin cambios. No es aún la distribución final release.
 
 ## Decisiones, recursos y licencias
 
@@ -80,7 +83,8 @@ APK inicial verificado (anterior a la última corrección): `frontend/build/app/
 - [x] Mapa abre ficha correcta, atribución visible; filtro y capa probados en portal.
 - [x] Contingencia de GPS y cartografía comprobada.
 - [x] Corrección de actualización de filtros reproducida y probada automáticamente; regresión completa repetida: 25 pruebas, Ruff, analizador Dart y Alembic correctos. Portal final recompilado y verificado.
-- [ ] Repetir verificación real del APK actualizado, comprobar proveedor habilitado y persistencia tras reinicio.
+- [x] Persistencia tras reinicio y cartografía real de OSM en portal web.
+- [ ] Repetir verificación real del APK actualizado con proveedor habilitado.
 - [ ] Cierre oficial y etiqueta `fase-02-cerrada` una vez superado lo anterior.
 
-**Conclusión provisional:** alcance funcional implementado. Se mantiene la Fase 2 abierta hasta comprobar el artefacto corregido y el proveedor, tal como exige `AGENTS.md`. No iniciar Fase 3 antes del cierre.
+**Conclusión provisional:** alcance funcional implementado. Persistencia, proveedor real en web y artefacto corregido verificados; falta validación de uso del APK corregido en el emulador. No iniciar Fase 3 antes del cierre, tal como exige `AGENTS.md`.
