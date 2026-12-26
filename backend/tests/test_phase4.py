@@ -59,6 +59,10 @@ def test_visit_workflow_verification_and_followup(client, world):
     )
     visit = assign(client, world, home)
     path = "/inspections/" + visit["id"]
+    assert send(client, "GET", "/inspections?search=" + home["code"], admin)[0]["id"] == visit["id"]
+    assert send(client, "GET", "/inspections?search=NO-EXISTE-QA", admin) == []
+    assert send(client, "GET", "/inspections?date_from=" + date_in(3), owner) == []
+    assert send(client, "GET", "/inspections?date_from=" + date_in(), owner)[0]["id"] == visit["id"]
     assert send(client, "GET", path, owner)["status"] == "scheduled"
     assert any(
         "Visita" in m

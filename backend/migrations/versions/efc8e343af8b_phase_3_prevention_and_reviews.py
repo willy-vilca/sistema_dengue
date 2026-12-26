@@ -4,9 +4,8 @@ Revision ID: efc8e343af8b
 Revises: d23b6d68853d
 Create Date: 2026-12-26 12:01:25.927629
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision = 'efc8e343af8b'
 down_revision = 'd23b6d68853d'

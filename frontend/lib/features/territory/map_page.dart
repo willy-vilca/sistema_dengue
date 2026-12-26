@@ -9,6 +9,7 @@ import 'map_canvas.dart';
 import 'property_pages.dart';
 import 'territory_api.dart';
 import '../prevention/prevention_status.dart';
+import '../inspections/inspection_status.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key, required this.api, required this.role});
@@ -125,15 +126,20 @@ class _MapPageState extends State<MapPage> {
                         initialValue: layer,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Capa'),
-                        items: const [
-                          DropdownMenuItem(
+                        items: [
+                          const DropdownMenuItem(
                             value: 'properties',
                             child: Text('Padrón de inmuebles'),
                           ),
-                          DropdownMenuItem(
+                          const DropdownMenuItem(
                             value: 'sectors',
                             child: Text('Resumen de sectores'),
                           ),
+                          if (!citizen)
+                            const DropdownMenuItem(
+                              value: 'inspections',
+                              child: Text('Visitas de inspección'),
+                            ),
                         ],
                         onChanged: (v) {
                           layer = v ?? 'properties';
@@ -196,18 +202,26 @@ class _MapPageState extends State<MapPage> {
                       'Ubicación compartida',
                     ),
                     const _Legend(Icons.crop_square, 'Perímetro configurado'),
-                    for (final status in [
-                      'risk',
-                      'protected',
-                      'pending',
-                      'not_evaluated',
-                      'no_points',
-                    ])
-                      _Legend(
-                        preventionIcon(status),
-                        preventionLabel(status),
-                        color: preventionColor(status),
-                      ),
+                    if (layer == 'inspections')
+                      for (final status in visitStates.keys)
+                        _Legend(
+                          visitIcon(status),
+                          visitLabel(status),
+                          color: visitColor(status),
+                        )
+                    else
+                      for (final status in [
+                        'risk',
+                        'protected',
+                        'pending',
+                        'not_evaluated',
+                        'no_points',
+                      ])
+                        _Legend(
+                          preventionIcon(status),
+                          preventionLabel(status),
+                          color: preventionColor(status),
+                        ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -247,8 +261,15 @@ class _MapPageState extends State<MapPage> {
                         for (final p in pins.take(12))
                           if (p['id'] != null)
                             ListTile(
-                              leading: const Icon(Icons.home_outlined),
+                              leading: Icon(
+                                layer == 'inspections'
+                                    ? visitIcon(p['inspection_status'])
+                                    : Icons.home_outlined,
+                              ),
                               title: Text(p['code'] as String),
+                              subtitle: layer == 'inspections'
+                                  ? Text(visitLabel(p['inspection_status']))
+                                  : null,
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () async {
                                 await openProperty(

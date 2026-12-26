@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+
+import 'evidence_picker.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
@@ -17,11 +18,13 @@ class PointEditor extends StatefulWidget {
     required this.spaces,
     required this.categories,
     this.existing,
+    this.onSave,
   });
   final PreventionApi service;
   final String homeId;
   final List<Json> spaces, categories;
   final Json? existing;
+  final Future<void> Function(Json)? onSave;
   @override
   State<PointEditor> createState() => _PointEditorState();
 }
@@ -56,36 +59,10 @@ class _PointEditorState extends State<PointEditor> {
 
   Future<void> pickPhoto() async {
     try {
-      final file = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 75,
-      );
-      if (file == null || !mounted) return;
-      final bytes = await file.readAsBytes();
-      final png =
-          bytes.length >= 8 &&
-          bytes[0] == 137 &&
-          bytes[1] == 80 &&
-          bytes[2] == 78 &&
-          bytes[3] == 71;
-      final jpeg =
-          bytes.length >= 3 &&
-          bytes[0] == 255 &&
-          bytes[1] == 216 &&
-          bytes[2] == 255;
-      if (bytes.length > 500000 || (!png && !jpeg)) {
-        throw const ApiFailure(
-          'Selecciona una imagen PNG o JPG de hasta 500 KB.',
-        );
-      }
-      if (mounted) {
+      final selected = await chooseEvidence();
+      if (selected != null && mounted) {
         setState(() {
-          photo = {
-            'content_type': png ? 'image/png' : 'image/jpeg',
-            'base64_data': base64Encode(bytes),
-          };
+          photo = selected;
           error = null;
         });
       }
@@ -101,7 +78,7 @@ class _PointEditorState extends State<PointEditor> {
       error = null;
     });
     try {
-      await widget.service.savePoint(widget.homeId, {
+      final body = <String, dynamic>{
         'name': name.text.trim(),
         'space_id': space,
         'type_id': category,
@@ -111,7 +88,16 @@ class _PointEditorState extends State<PointEditor> {
         'request_id': requestId,
         if (old != null) 'version': old!['version'],
         if (photo != null) 'photo': photo,
-      }, pointId: old?['id'] as String?);
+      };
+      if (widget.onSave != null) {
+        await widget.onSave!(body);
+      } else {
+        await widget.service.savePoint(
+          widget.homeId,
+          body,
+          pointId: old?['id'] as String?,
+        );
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) setState(() => error = errorMessage(e));
@@ -147,8 +133,10 @@ class _PointEditorState extends State<PointEditor> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Declara lo que observas. No equivale a una verificación de campo.',
+                      Text(
+                        widget.onSave == null
+                            ? 'Declara lo que observas. No equivale a una verificación de campo.'
+                            : 'Registra el resultado observado durante la visita; se conservará el estado anterior.',
                       ),
                       const SizedBox(height: 14),
                       TextFormField(

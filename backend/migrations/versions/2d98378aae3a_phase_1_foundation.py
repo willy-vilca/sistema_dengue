@@ -4,9 +4,8 @@ Revision ID: 2d98378aae3a
 Revises: 
 Create Date: 2026-12-25 14:58:53.424561
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision = '2d98378aae3a'
 down_revision = None

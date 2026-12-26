@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import 'point_editor.dart';
 import 'prevention_api.dart';
 import 'prevention_status.dart';
+import '../inspections/inspection_status.dart';
 import 'review_editor.dart';
 
 class HomePreventionPage extends StatefulWidget {
@@ -233,13 +234,17 @@ class _HomePreventionPageState extends State<HomePreventionPage> {
                                     spacing: 6,
                                     children: [
                                       PreventionBadge(p['status'], point: true),
-                                      const Chip(
+                                      Chip(
                                         label: Text(
-                                          'Sin verificación de campo',
+                                          verificationLabel(p['verification']),
                                         ),
                                       ),
                                     ],
                                   ),
+                                  if (p['last_verification'] is Map)
+                                    Text(
+                                      'Última observación: ${p['last_verification']['actor']} · ${p['last_verification']['at_local']}',
+                                    ),
                                   if ('${p['notes']}'.isNotEmpty)
                                     Text('${p['notes']}'),
                                   Text(

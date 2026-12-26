@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/components.dart';
 import '../../core/theme.dart';
 import 'home_prevention.dart';
+import '../inspections/inspection_pages.dart';
 import 'learn_page.dart';
 import 'prevention_api.dart';
 
@@ -30,9 +31,15 @@ class _CitizenWelcomeState extends State<CitizenWelcome> {
 }
 
 class AlertsPage extends StatefulWidget {
-  const AlertsPage({super.key, required this.api, this.embedded = false});
+  const AlertsPage({
+    super.key,
+    required this.api,
+    this.embedded = false,
+    this.role = 'citizen',
+  });
   final ApiClient api;
   final bool embedded;
+  final String role;
   @override
   State<AlertsPage> createState() => _AlertsPageState();
 }
@@ -106,6 +113,23 @@ class _AlertsPageState extends State<AlertsPage> {
                       },
                       icon: const Icon(Icons.open_in_new),
                       label: const Text('Ver inventario y revisión'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => InspectionHomePage(
+                              api: widget.api,
+                              role: widget.role,
+                              propertyId: item['property_id'] as String,
+                            ),
+                          ),
+                        );
+                        if (mounted) reload();
+                      },
+                      icon: const Icon(Icons.assignment_outlined),
+                      label: const Text('Ver inspecciones y seguimientos'),
                     ),
                   ],
                 ),

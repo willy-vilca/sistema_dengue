@@ -41,6 +41,7 @@ def visits(
     sector_id: str | None = None,
     worker_id: str | None = None,
     status: str | None = None,
+    search: str | None = Query(None, max_length=180),
     date_from: date | None = None,
     date_to: date | None = None,
     offset: int = Query(0, ge=0),
@@ -55,6 +56,7 @@ def visits(
         sector_id=sector_id,
         worker_id=worker_id,
         status=status,
+        search=search,
         date_from=date_from,
         date_to=date_to,
     )

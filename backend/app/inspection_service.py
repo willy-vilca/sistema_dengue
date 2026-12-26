@@ -596,6 +596,8 @@ def visit_view(db, user, visit):
         "sector": find(db, Sector, visit.sector_id).name,
         "worker": find(db, User, visit.worker_id).name,
         "parent_id": visit.parent_id,
+        "created_by": find(db, User, visit.created_by).name,
+        "created_at_local": institutional_date(visit.created_at, zone),
         **visit_snapshot(visit),
         "note": visit.note,
         "spaces": visit.spaces,
@@ -703,6 +705,7 @@ def filter_visits(
     sector_id=None,
     worker_id=None,
     status=None,
+    search=None,
     date_from=None,
     date_to=None,
 ):
@@ -714,6 +717,16 @@ def filter_visits(
         require_admin(user)
         acted = select(InspectionEvent.inspection_id).where(InspectionEvent.actor_id == worker_id)
         query = query.where((Inspection.worker_id == worker_id) | Inspection.id.in_(acted))
+    if search and search.strip():
+        match = search.strip()
+        query = query.where(
+            Inspection.property_id.in_(
+                select(Property.id).where(
+                    Property.code.icontains(match, autoescape=True)
+                    | Property.address.icontains(match, autoescape=True)
+                )
+            )
+        )
     if date_from:
         query = query.where(Inspection.schedule_date >= date_from)
     if date_to:

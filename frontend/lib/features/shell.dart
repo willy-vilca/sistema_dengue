@@ -15,6 +15,8 @@ import 'territory/map_page.dart';
 import 'territory/property_pages.dart';
 import 'prevention/learn_page.dart';
 import 'prevention/alerts_page.dart';
+import 'inspections/inspection_pages.dart';
+import 'inspections/inspection_api.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -63,6 +65,11 @@ class _WorkspaceState extends State<Workspace> {
       Icons.travel_explore,
       MapPage(api: session.api, role: session.user!['role'] as String),
     ),
+    _Destination(
+      'Inspecciones y seguimientos',
+      Icons.assignment_outlined,
+      InspectionPage(api: session.api, role: session.user!['role'] as String),
+    ),
     if (!admin && !worker)
       _Destination(
         'Aprender y prevenir',
@@ -72,7 +79,7 @@ class _WorkspaceState extends State<Workspace> {
     _Destination(
       'Avisos y revisiones',
       Icons.notifications_outlined,
-      AlertsPage(api: session.api),
+      AlertsPage(api: session.api, role: session.user!['role'] as String),
     ),
     if (!worker)
       _Destination(
@@ -314,6 +321,7 @@ class Overview extends StatefulWidget {
 class _OverviewState extends State<Overview> {
   Future<Json>? summary;
   Future<List<Json>>? sectors;
+  Future<Json>? inspectionPanel;
   String get role => widget.session.user!['role'] as String;
   @override
   void initState() {
@@ -323,7 +331,10 @@ class _OverviewState extends State<Overview> {
 
   void load() {
     if (role == 'admin') summary = widget.session.api.get('/admin/summary');
-    if (role == 'worker') sectors = widget.session.api.list('/sectors');
+    if (role == 'worker') {
+      sectors = widget.session.api.list('/sectors');
+      inspectionPanel = InspectionApi(widget.session.api).panel();
+    }
   }
 
   void refresh() => setState(load);
@@ -451,6 +462,16 @@ class _OverviewState extends State<Overview> {
           ),
         ),
       ] else if (role == 'worker') ...[
+        const PageHeading(
+          'Trabajo de campo',
+          'Estado de tus visitas, seguimientos y revisiones territoriales.',
+        ),
+        AsyncPanel(
+          future: inspectionPanel!,
+          retry: refresh,
+          builder: (p) => InspectionMetrics(panel: p),
+        ),
+        const SizedBox(height: 18),
         PageHeading(
           'Asignaciones',
           'Sectores donde puedes operar.',

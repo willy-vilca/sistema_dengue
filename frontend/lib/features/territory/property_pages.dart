@@ -7,6 +7,7 @@ import 'map_canvas.dart';
 import 'property_editor.dart';
 import 'territory_api.dart';
 import '../prevention/home_prevention.dart';
+import '../inspections/inspection_pages.dart';
 import '../prevention/prevention_status.dart';
 
 String statusLabel(dynamic value) =>
@@ -536,6 +537,24 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                         },
                         icon: const Icon(Icons.water_drop_outlined),
                         label: const Text('Puntos de agua y revisión'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => InspectionHomePage(
+                                api: widget.service.api,
+                                role: widget.role,
+                                propertyId: widget.id,
+                              ),
+                            ),
+                          );
+                          if (mounted) reload();
+                        },
+                        icon: const Icon(Icons.assignment_outlined),
+                        label: const Text('Inspecciones y seguimientos'),
                       ),
                     ],
                   ),

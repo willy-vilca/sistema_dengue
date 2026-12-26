@@ -2,7 +2,7 @@
 
 Sistema configurable de prevención comunitaria, control larvario y gestión territorial del dengue. Aplicación Android para ciudadanos y trabajadores, portal web para administración y API compartida con PostgreSQL.
 
-Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) cerrada y aprobada; Fase 4 (inspecciones de campo) habilitada. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md`, `docs/fases/fase-02.md` y `docs/fases/fase-03.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
+Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) cerrada y aprobada; Fase 4 (inspecciones de campo y correcciones) implementada, en verificación de aceptación. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md`, `docs/fases/fase-02.md` `docs/fases/fase-03.md` y `docs/fases/fase-04.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
 
 ## Estructura
 
@@ -101,3 +101,11 @@ Los builds anteriores son para pruebas locales. La distribución Android firmada
 ## Seguridad y privacidad
 
 Contraseñas Argon2, tokens aleatorios almacenados como hashes con caducidad y revocación, cookies HttpOnly para web con protección CSRF y almacenamiento seguro en Android. La API controla los permisos; no se confía en la visibilidad de menús para autorizar una operación. Los datos de dengue individuales serán accesibles únicamente a personal autorizado en fases posteriores. Trabajar con datos ficticios durante toda la evaluación.
+
+### Inspecciones de campo (Fase 4)
+
+En el menú Inspecciones y seguimientos, los trabajadores consultan su carga, visitas y correcciones. El administrador programa una visita desde la ficha del inmueble y puede cambiar su asignación. El trabajador asignado inicia la visita, verifica los puntos, registra altas/correcciones y hallazgos; al terminar selecciona el resultado y la fecha de nueva visita cuando procede. Los ciudadanos consultan únicamente visitas y seguimientos de sus inmuebles vinculados, y reportan acciones asignadas al hogar. El trabajador verifica o reabre la corrección. El mapa territorial incorpora una capa de visitas restringida a trabajadores y administradores.
+
+La observación de campo conserva la declaración previa y su versión; editar un punto observado indica actualización pendiente de verificar. Una visita cerrada o sin acceso no cuenta como completada. Cada acción conserva autor, fecha e historial; las fotografías son opcionales, sanitizadas y de acceso autorizado. Las inspecciones no certifican ausencia de dengue.
+
+Rutas API: `/inspections/panel`, `/inspections`, `/inspections/{id}`, `/inspections/{id}/start`, `/inspections/{id}/observations`, `/inspections/{id}/finish`, `/inspections/{id}/followups`, `/followups` y rutas de asignación, transición e historial (OpenAPI). Migración desde la fase anterior: `alembic upgrade head`.
