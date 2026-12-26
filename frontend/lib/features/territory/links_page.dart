@@ -20,7 +20,9 @@ class _LinksPageState extends State<LinksPage> {
     '/household-links',
     query: {'status': ?status, 'offset': '$offset', 'limit': '30'},
   );
-  void refresh() => setState(() => future = load());
+  void refresh() => setState(() {
+    future = load();
+  });
   Future<void> requestLink() async {
     final ok = await editDialog(
       context,

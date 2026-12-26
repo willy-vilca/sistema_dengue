@@ -26,7 +26,9 @@ class _InstitutionPageState extends State<InstitutionPage> {
     future = api.get('/institution');
   }
 
-  void refresh() => setState(() => future = api.get('/institution'));
+  void refresh() => setState(() {
+    future = api.get('/institution');
+  });
   Future<void> edit(Json value) async {
     final result = await editDialog(
       context,

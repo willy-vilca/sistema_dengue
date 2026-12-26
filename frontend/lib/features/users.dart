@@ -43,7 +43,9 @@ class _UsersPageState extends State<UsersPage> {
       if (role.isNotEmpty) 'role': role,
     },
   );
-  void refresh() => setState(() => future = load());
+  void refresh() => setState(() {
+    future = load();
+  });
   Future<void> add() async {
     if (await editDialog(
           context,

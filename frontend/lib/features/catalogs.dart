@@ -37,7 +37,9 @@ class _CatalogsPageState extends State<CatalogsPage> {
       'offset': '$offset',
     },
   );
-  void refresh() => setState(() => future = load());
+  void refresh() => setState(() {
+    future = load();
+  });
   Future<void> edit([Json? item]) async {
     final result = await editDialog(
       context,

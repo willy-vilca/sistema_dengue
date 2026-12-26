@@ -200,7 +200,9 @@ class _PropertyEditorState extends State<PropertyEditor> {
     ),
     body: AsyncPanel(
       future: future,
-      retry: () => setState(() => future = load()),
+      retry: () => setState(() {
+        future = load();
+      }),
       builder: (data) {
         final sectorOptions = data.sectors
             .where((s) => s['active'] == true && s['boundary'] != null)

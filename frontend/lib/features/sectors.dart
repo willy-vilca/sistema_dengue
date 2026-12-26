@@ -20,7 +20,9 @@ class _SectorsPageState extends State<SectorsPage> {
     future = widget.api.list('/sectors');
   }
 
-  void refresh() => setState(() => future = widget.api.list('/sectors'));
+  void refresh() => setState(() {
+    future = widget.api.list('/sectors');
+  });
   Future<void> edit(List<Json> items, [Json? sector]) async {
     final choices = {
       '': 'Sin territorio superior',

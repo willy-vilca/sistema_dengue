@@ -108,7 +108,9 @@ class _PropertiesPageState extends State<PropertiesPage> {
             if (!citizen)
               AsyncPanel(
                 future: sectors,
-                retry: () => setState(() => sectors = service.sectors()),
+                retry: () => setState(() {
+                  sectors = service.sectors();
+                }),
                 builder: (values) => DropdownButtonFormField<String>(
                   initialValue: sector ?? '',
                   isExpanded: true,

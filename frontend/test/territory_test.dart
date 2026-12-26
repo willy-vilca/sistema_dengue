@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dengue360/core/api.dart';
 import 'package:dengue360/core/theme.dart';
 import 'package:dengue360/features/territory/map_canvas.dart';
+import 'package:dengue360/features/territory/map_page.dart';
 import 'package:dengue360/features/territory/property_editor.dart';
 import 'package:dengue360/features/territory/territory_api.dart';
 import 'package:dengue360/features/territory/links_page.dart';
@@ -27,59 +28,82 @@ final boundary = {
   ],
 };
 
-ApiClient testApi({void Function(Map)? onSave}) => ApiClient(
-  baseUrl: 'http://example.invalid/api/v1',
-  client: MockClient((r) async {
-    final path = r.url.path;
-    final Object result;
-    if (path.endsWith('/map-config')) {
-      result = {
-        'latitude': center.lat,
-        'longitude': center.lng,
-        'zoom': 16,
-        'tile_url': null,
-      };
-    } else if (path.endsWith('/sectors')) {
-      result = [
-        {
-          'id': 'sector1',
-          'name': 'Sector QA',
-          'boundary': boundary,
-          'active': true,
-        },
-      ];
-    } else if (path.endsWith('/catalogs')) {
-      final cat = r.url.queryParameters['category'];
-      result = [
-        {
-          'id': cat == 'space_type' ? 'space1' : 'type1',
-          'label': cat == 'space_type' ? 'Patio' : 'Vivienda',
-        },
-      ];
-    } else if (path.endsWith('/check-location')) {
-      result = {'possible_duplicate': false, 'overlapping_sectors': []};
-    } else if (path.endsWith('/properties') && r.method == 'POST') {
-      onSave?.call(jsonDecode(r.body) as Map);
-      result = {'id': 'new'};
-    } else if (path.endsWith('/household-links')) {
-      result = [
-        {
-          'id': 'link',
-          'status': 'pending',
-          'sector_name': 'Sector QA',
-          'updated_at': '2026-12-25T19:00:00Z',
-        },
-      ];
-    } else {
-      result = [];
-    }
-    return http.Response(
-      jsonEncode(result),
-      200,
-      headers: {'content-type': 'application/json; charset=utf-8'},
+ApiClient testApi({void Function(Map)? onSave, GeoPoint mapCenter = center}) =>
+    ApiClient(
+      baseUrl: 'http://example.invalid/api/v1',
+      client: MockClient((r) async {
+        final path = r.url.path;
+        final Object result;
+        if (path.endsWith('/map-config')) {
+          result = {
+            'latitude': mapCenter.lat,
+            'longitude': mapCenter.lng,
+            'zoom': 16,
+            'tile_url': null,
+          };
+        } else if (path.endsWith('/territory/map')) {
+          result = {
+            'sectors': [
+              {
+                'id': 'sector1',
+                'name': 'Sector QA',
+                'boundary': boundary,
+                'registered': 1,
+                'evaluated': 0,
+              },
+            ],
+            'markers': [
+              if (r.url.queryParameters['layer'] != 'sectors')
+                {
+                  'id': 'p1',
+                  'code': 'INM-QA',
+                  'latitude': -14.045,
+                  'longitude': -75.685,
+                  'kind': 'authorized',
+                },
+            ],
+          };
+        } else if (path.endsWith('/sectors')) {
+          result = [
+            {
+              'id': 'sector1',
+              'name': 'Sector QA',
+              'boundary': boundary,
+              'active': true,
+            },
+          ];
+        } else if (path.endsWith('/catalogs')) {
+          final cat = r.url.queryParameters['category'];
+          result = [
+            {
+              'id': cat == 'space_type' ? 'space1' : 'type1',
+              'label': cat == 'space_type' ? 'Patio' : 'Vivienda',
+            },
+          ];
+        } else if (path.endsWith('/check-location')) {
+          result = {'possible_duplicate': false, 'overlapping_sectors': []};
+        } else if (path.endsWith('/properties') && r.method == 'POST') {
+          onSave?.call(jsonDecode(r.body) as Map);
+          result = {'id': 'new'};
+        } else if (path.endsWith('/household-links')) {
+          result = [
+            {
+              'id': 'link',
+              'status': 'pending',
+              'sector_name': 'Sector QA',
+              'updated_at': '2026-12-25T19:00:00Z',
+            },
+          ];
+        } else {
+          result = [];
+        }
+        return http.Response(
+          jsonEncode(result),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
     );
-  }),
-);
 
 void main() {
   test('Mercator conserva coordenadas y GeoJSON mantiene orden lon/lat', () {
@@ -216,6 +240,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(saved?['location_source'], 'manual');
       expect(saved?['latitude'], -14.046);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'El filtro de sector centra su inmueble aunque el centro institucional sea distante',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: MapPage(
+                api: testApi(mapCenter: const GeoPoint(-14.045, -75.67)),
+                role: 'citizen',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('INM-QA'), findsNothing);
+      await tester.tap(find.text('Todos mis sectores'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sector QA').last);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('INM-QA'), findsOneWidget);
+      final map = tester.getCenter(find.byType(TerritoryMap));
+      final pin = tester.getCenter(find.byTooltip('INM-QA'));
+      expect((map - pin).distance, lessThan(5));
+      await tester.tap(find.text('Padrón de inmuebles'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resumen de sectores').last);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('INM-QA'), findsNothing);
+      await tester.tap(find.byTooltip('Actualizar mapa'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
   );

@@ -26,8 +26,9 @@ class _MapPageState extends State<MapPage> {
   GeoPoint? focus;
   bool locating = false;
   bool get citizen => widget.role == 'citizen';
-  void refresh() =>
-      setState(() => data = service.map(sector: sector, layer: layer));
+  void refresh() => setState(() {
+    data = service.map(sector: sector, layer: layer);
+  });
   Future<void> gps() async {
     setState(() => locating = true);
     try {
@@ -66,7 +67,9 @@ class _MapPageState extends State<MapPage> {
       ),
       AsyncPanel(
         future: settings,
-        retry: () => setState(() => settings = service.settings()),
+        retry: () => setState(() {
+          settings = service.settings();
+        }),
         builder: (config) => AsyncPanel(
           future: data,
           retry: refresh,

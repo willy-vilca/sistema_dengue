@@ -49,7 +49,9 @@ class _AuditPageState extends State<AuditPage> {
       if (action.isNotEmpty) 'action': action,
     },
   );
-  void refresh() => setState(() => future = load());
+  void refresh() => setState(() {
+    future = load();
+  });
   String timestamp(String value) {
     final d = DateTime.tryParse(value)?.toLocal();
     if (d == null) return value;
