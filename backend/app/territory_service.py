@@ -493,6 +493,10 @@ def map_data(db, user, sector_id, layer):
                 if p.share_prevention:
                     marker["prevention_status"] = states[p.id]["status"]
                 markers.append(marker)
+    if layer == "inspections":
+        from .inspection_service import inspection_markers
+
+        markers = inspection_markers(db, user, ids)
     return {
         "sectors": [
             {

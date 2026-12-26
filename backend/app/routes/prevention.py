@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from ..audit import record
 from ..errors import fail
+from ..inspection_service import alert_messages
 from ..models import CatalogItem
 from ..prevention_metrics import summaries
 from ..prevention_models import HomeReview, PointRevision, TutorialCompletion, WaterPoint
@@ -78,7 +79,7 @@ def alerts(
         {
             "property_id": h.id,
             "code": h.code,
-            "messages": alerts_for(states[h.id]),
+            "messages": alerts_for(states[h.id]) + alert_messages(db, auth.user, h),
             "next_review_at": states[h.id]["next_review_at"],
         }
         for h in homes

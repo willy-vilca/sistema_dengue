@@ -167,6 +167,8 @@ def save_point(db, user, property_id, payload, point_id=None):
 
 
 def point_view(db, point):
+    from .inspection_verification import verification
+
     space = find(db, PropertySpace, point.space_id)
     category = find(db, CatalogItem, point.type_id)
     return {
@@ -181,7 +183,7 @@ def point_view(db, point):
         "updated_at_local": institutional_date(point.updated_at, institution(db).timezone),
         "created_by": find(db, User, point.created_by).name,
         "updated_by": find(db, User, point.updated_by).name,
-        "verification": "not_verified",
+        **verification(db, point),
     }
 
 

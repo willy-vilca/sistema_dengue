@@ -60,7 +60,7 @@ def territorial_map(
     auth: Current,
     db: Db,
     sector_id: str | None = None,
-    layer: str = Query("properties", pattern="^(properties|sectors)$"),
+    layer: str = Query("properties", pattern="^(properties|sectors|inspections)$"),
 ):
     return map_data(db, auth.user, sector_id, layer)
 
