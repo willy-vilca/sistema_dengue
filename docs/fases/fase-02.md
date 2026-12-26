@@ -28,7 +28,7 @@
 - Trabajador registra inmueble manual `INM-60213C66CF7B4933`, dos pisos y espacios Patio QA/Azotea QA. El administrador abrió la ficha exacta desde el padrón y desde el marcador del mapa en el portal conectado al backend real; la ficha mostró las mismas coordenadas y el historial con actor y fecha.
 - Ciudadano registra `INM-799FE074F0E94E91` desde el APK real, mediante GPS simulado en el emulador API 37, con dos pisos y un espacio Patio GPS QA. PostgreSQL/API confirmó la misma ubicación y código para los tres roles autorizados. El ciudadano abrió su propia ficha desde el marcador al centrar por GPS; el agregado del sector mostró tres registros y cero evaluados.
 - API contra servidor HTTP real: detección de duplicados, solicitud/aprobación/revocación de vínculo, consentimiento revocable, trabajador no accede a otro sector, ciudadano no accede directamente a la ficha de otro propietario. Las pruebas de integración complementan rechazo de vínculo, concurrencia, validación, archivo, límites, cambio de responsable y privacidad.
-- Portal: selección de capa resumen sin marcadores particulares y filtro de sector A. El APK debug reveló una aserción de Flutter al actualizar algunas pantallas (`setState` devolvía un `Future`); se corrigió en mapa, vínculos, reintentos del registro/padrón y pantallas de configuración existentes. La regresión automatizada demuestra centrado en un sector distante del centro institucional, cambio de capa y refresco sin excepción.
+- Portal: selección de capa resumen sin marcadores particulares y filtro de sector A. El APK debug reveló una aserción de Flutter al actualizar algunas pantallas (`setState` devolvía un `Future`); se corrigió en mapa, vínculos, reintentos del registro/padrón y pantallas de configuración existentes. La regresión automatizada demuestra centrado en un sector distante del centro institucional, cambio de capa y refresco sin excepción. Tras recompilar el portal, se volvió a comprobar la ficha del inmueble GPS creado en Android con las mismas coordenadas, espacio e historial.
 
 **Resultado:** los flujos de datos y privacidad fueron aprobados; pendiente repetir filtro/centrado sobre APK recompilado antes del cierre oficial.
 
@@ -47,7 +47,7 @@
 | PostgreSQL real / Alembic | Migración `d23b6d68853d` aplicada; migración desde esquema anterior y datos conservados; `alembic check` correcto. |
 | API | 15 pruebas pytest (7 regresiones de Fase 1 + 8 nuevas), Ruff sin incidencias. |
 | Flutter | 10 pruebas aprobadas (5 regresiones de Fase 1 + 5 de territorio, incluida regresión del centrado). Analizador Dart sin incidencias. |
-| Portal web | Build release compilado y recorrido real con Uvicorn local y PostgreSQL QA. Recompilación tras corrección en curso. |
+| Portal web | Build release compilado y recorrido real con Uvicorn local y PostgreSQL QA. Recompilación tras corrección exitosa, portal actualizado consultó la ficha GPS de Android correctamente. |
 | Android | APK inicial de Fase 2 compilado, ZIP/CRC y firma v2 válidos, instalado y ejecutado en emulador API 37. APK final corregido por recompilar y repetir aceptación. |
 | TP-03 por HTTP | Registro manual, validación, aislamiento, vínculo y consentimiento, aprobado. |
 | TP-13 | Contingencia de GPS/mapa comprobada en móvil y web; proveedor real pendiente. |
@@ -79,7 +79,7 @@ APK inicial verificado (anterior a la última corrección): `frontend/build/app/
 - [x] Duplicidad, vínculo, validación territorial y privacidad comprobados.
 - [x] Mapa abre ficha correcta, atribución visible; filtro y capa probados en portal.
 - [x] Contingencia de GPS y cartografía comprobada.
-- [x] Corrección de actualización de filtros reproducida y probada automáticamente.
+- [x] Corrección de actualización de filtros reproducida y probada automáticamente; regresión completa repetida: 25 pruebas, Ruff, analizador Dart y Alembic correctos. Portal final recompilado y verificado.
 - [ ] Repetir verificación real del APK actualizado, comprobar proveedor habilitado y persistencia tras reinicio.
 - [ ] Cierre oficial y etiqueta `fase-02-cerrada` una vez superado lo anterior.
 
