@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/components.dart';
+import 'territory/boundary_editor.dart';
 
 class SectorsPage extends StatefulWidget {
   const SectorsPage({super.key, required this.api, required this.admin});
@@ -112,7 +113,8 @@ class _SectorsPageState extends State<SectorsPage> {
               child: RecordTile(
                 icon: Icons.location_on_outlined,
                 title: s['name'] as String,
-                subtitle: '${s['kind']} · ${s['code']}',
+                subtitle:
+                    '${s['kind']} · ${s['code']}\n${s['boundary'] == null ? 'Sin perímetro' : 'Perímetro configurado'}',
                 actions: [
                   StatusChip(s['active'] == true),
                   if (widget.admin)
@@ -120,6 +122,18 @@ class _SectorsPageState extends State<SectorsPage> {
                       tooltip: 'Editar',
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () => edit(items, s),
+                    ),
+                  if (widget.admin)
+                    TextButton.icon(
+                      onPressed: () async {
+                        if (await editBoundary(context, widget.api, s) ==
+                                true &&
+                            mounted) {
+                          refresh();
+                        }
+                      },
+                      icon: const Icon(Icons.draw_outlined),
+                      label: const Text('Perímetro'),
                     ),
                 ],
               ),

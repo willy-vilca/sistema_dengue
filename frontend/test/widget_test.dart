@@ -169,9 +169,21 @@ void main() {
     ]) {
       tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(of: find.byType(Drawer), matching: find.text(entry.$1)),
+      final destination = find.descendant(
+        of: find.byType(Drawer),
+        matching: find.text(entry.$1),
       );
+      await tester.scrollUntilVisible(
+        destination,
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(Drawer),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(destination);
       await tester.pumpAndSettle();
       expect(
         find.text(entry.$2),

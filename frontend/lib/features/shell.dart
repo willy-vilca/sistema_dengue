@@ -10,6 +10,9 @@ import 'sectors.dart';
 import 'catalogs.dart';
 import 'institution.dart';
 import 'audit.dart';
+import 'territory/links_page.dart';
+import 'territory/map_page.dart';
+import 'territory/property_pages.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -47,6 +50,22 @@ class _WorkspaceState extends State<Workspace> {
         admin ? 'Sectores' : 'Mis sectores',
         Icons.map_outlined,
         SectorsPage(api: session.api, admin: admin),
+      ),
+    _Destination(
+      admin || worker ? 'Inmuebles' : 'Mi vivienda',
+      Icons.home_work_outlined,
+      PropertiesPage(api: session.api, role: session.user!['role'] as String),
+    ),
+    _Destination(
+      admin || worker ? 'Mapa territorial' : 'Mapa de mi zona',
+      Icons.travel_explore,
+      MapPage(api: session.api, role: session.user!['role'] as String),
+    ),
+    if (!worker)
+      _Destination(
+        admin ? 'Vínculos' : 'Mis vínculos',
+        Icons.link,
+        LinksPage(api: session.api, admin: admin),
       ),
     if (admin)
       _Destination(
