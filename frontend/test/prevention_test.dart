@@ -27,9 +27,22 @@ ApiClient mockApi(Future<http.Response> Function(http.Request) handler) =>
     );
 
 Future<void> tapVisible(WidgetTester tester, Finder target) async {
-  await tester.ensureVisible(target);
+  FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
-  await tester.tap(target);
+  await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+  await tester.pumpAndSettle();
+  // Focus/layout changes (for example an error message) may move the button.
+  // Scroll explicitly until its center can actually receive a tap.
+  if (target.hitTestable().evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      target,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await tester.pumpAndSettle();
+  expect(target.hitTestable(), findsOneWidget);
+  await tester.tap(target.hitTestable());
   await tester.pumpAndSettle();
 }
 
