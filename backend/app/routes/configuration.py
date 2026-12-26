@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from ..audit import record
 from ..errors import fail
+from ..geometry import contains
 from ..models import CatalogItem, Sector
 from ..schemas import (
     CatalogEdit,
@@ -28,6 +29,7 @@ from ..services import (
     institution_snapshot,
     lock_administrator_changes,
 )
+from ..territory_models import Property
 
 router = APIRouter(tags=["Configuración"])
 
@@ -198,6 +200,23 @@ def edit_sector(sector_id: str, payload: SectorInput, auth: Admin, db: Db):
     lock_administrator_changes(db)
     value = find(db, Sector, sector_id)
     validate_parent(db, payload.parent_id, sector_id)
+    # An older client may omit boundary. Preserve the existing perimeter in that case.
+    if "boundary" not in payload.model_fields_set:
+        payload.boundary = value.boundary
+    residents = db.execute(
+        select(Property.latitude, Property.longitude).where(
+            Property.sector_id == sector_id, Property.status != "archived"
+        )
+    ).all()
+    if residents and (
+        not payload.active
+        or any(not contains(payload.boundary, lat, lng) for lat, lng in residents)
+    ):
+        fail(
+            409,
+            "sector_has_properties",
+            "Reasigna los inmuebles antes de desactivar o reducir el perímetro.",
+        )
     if not payload.active and db.scalar(
         select(Sector.id).where(Sector.parent_id == sector_id, Sector.active.is_(True)).limit(1)
     ):

@@ -65,6 +65,7 @@ class Sector(Base):
     parent_id: Mapped[str | None] = mapped_column(ForeignKey("sectors.id"), index=True)
     kind: Mapped[str] = mapped_column(String(40), default="Sector")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    boundary: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

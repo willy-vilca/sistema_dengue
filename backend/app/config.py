@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     bootstrap_admin_email: str = ""
     bootstrap_admin_name: str = "Administrador Dengue360"
     bootstrap_admin_password: str = ""
+    map_tile_url: str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+    map_tiles_enabled: bool = True
 
     @property
     def origins(self) -> list[str]:
@@ -25,6 +27,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def production_constraints(self):
+        if not self.map_tile_url.startswith("https://") or not all(
+            field in self.map_tile_url for field in ("{z}", "{x}", "{y}")
+        ):
+            raise ValueError("MAP_TILE_URL requiere HTTPS y {z}/{x}/{y}")
         if "*" in self.origins:
             raise ValueError("CORS requiere orígenes explícitos")
         if self.app_env == "production" and (

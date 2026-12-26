@@ -90,6 +90,14 @@ class SectorInput(Strict):
     )
     parent_id: str | None = None
     active: bool = True
+    boundary: dict | None = None
+
+    @field_validator("boundary")
+    @classmethod
+    def valid_boundary(cls, value):
+        from .geometry import validate_polygon
+
+        return validate_polygon(value)
 
 
 class SectorView(SectorInput):
