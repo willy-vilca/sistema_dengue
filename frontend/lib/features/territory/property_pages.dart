@@ -6,6 +6,8 @@ import '../../core/theme.dart';
 import 'map_canvas.dart';
 import 'property_editor.dart';
 import 'territory_api.dart';
+import '../prevention/home_prevention.dart';
+import '../prevention/prevention_status.dart';
 
 String statusLabel(dynamic value) =>
     const {
@@ -177,6 +179,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
                     subtitle:
                         '${p['address']} · ${p['sector_name']}\n${p['floors']} piso(s) · ${p['type_label']}',
                     actions: [
+                      PreventionBadge(p['prevention_status']),
                       StatusChip(
                         p['status'] == 'active',
                         onText: 'Activo',
@@ -276,14 +279,26 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     }
   }
 
-  Future<void> updateShare(Json p, bool enabled) async {
-    if (enabled) {
+  Future<void> updateShare(
+    Json p,
+    bool enabled, {
+    bool sharePrevention = false,
+  }) async {
+    if (enabled &&
+        (p['share_location'] != true ||
+            (sharePrevention && p['share_prevention'] != true))) {
       final yes = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Compartir ubicación exacta'),
-          content: const Text(
-            'Los ciudadanos vinculados a otras viviendas de tu sector podrán ver un marcador de ubicación, sin nombre, dirección, historial ni datos sanitarios. Puedes revocar esta autorización en cualquier momento.',
+          title: Text(
+            sharePrevention
+                ? 'Compartir estado preventivo'
+                : 'Compartir ubicación exacta',
+          ),
+          content: Text(
+            sharePrevention
+                ? 'Los ciudadanos de tu sector podrán ver el estado preventivo declarado en tu marcador. No se compartirán puntos individuales, identidad, evidencias o datos sanitarios. Puedes revocar este permiso.'
+                : 'Los ciudadanos vinculados a otras viviendas de tu sector podrán ver un marcador de ubicación, sin nombre, dirección, historial ni datos sanitarios. Puedes revocar esta autorización en cualquier momento.',
           ),
           actions: [
             TextButton(
@@ -305,7 +320,11 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
       await widget.service.api.request(
         'PATCH',
         '/properties/${widget.id}/share',
-        body: {'version': p['version'], 'share_location': enabled},
+        body: {
+          'version': p['version'],
+          'share_location': enabled,
+          'share_prevention': sharePrevention,
+        },
       );
       if (mounted) reload();
     } catch (e) {
@@ -434,10 +453,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                             onText: 'Activo',
                             offText: statusLabel(p['status']),
                           ),
-                          const Chip(
-                            avatar: Icon(Icons.pending_outlined, size: 16),
-                            label: Text('Sin evaluar'),
-                          ),
+                          PreventionBadge(p['prevention_status']),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -497,6 +513,38 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
+                        'Prevención e inventario',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      if (p['prevention_counts'] is Map)
+                        Text(
+                          '${p['prevention_counts']['active']} activo(s) · ${p['prevention_counts']['protected']} protegido(s) · ${p['prevention_counts']['risk']} en riesgo · ${p['prevention_counts']['pending']} pendiente(s)',
+                        ),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => HomePreventionPage(
+                                api: widget.service.api,
+                                id: widget.id,
+                              ),
+                            ),
+                          );
+                          if (mounted) reload();
+                        },
+                        icon: const Icon(Icons.water_drop_outlined),
+                        label: const Text('Puntos de agua y revisión'),
+                      ),
+                    ],
+                  ),
+                ),
+                Panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
                         'Ubicación',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -505,9 +553,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                       const SizedBox(height: 8),
                       AsyncPanel(
                         future: settings,
-                        retry: () => setState(
-                          () => settings = widget.service.settings(),
-                        ),
+                        retry: () => setState(() {
+                          settings = widget.service.settings();
+                        }),
                         builder: (config) => TerritoryMap(
                           settings: MapSettings(
                             config.center,
@@ -519,6 +567,20 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                           height: 260,
                         ),
                       ),
+                      if (citizen &&
+                          p['can_share'] == true &&
+                          p['share_location'] == true)
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Compartir estado preventivo'),
+                          subtitle: const Text(
+                            'Opcional: solo el estado declarado del inmueble, sin detalle privado.',
+                          ),
+                          value: p['share_prevention'] == true,
+                          onChanged: busy
+                              ? null
+                              : (v) => updateShare(p, true, sharePrevention: v),
+                        ),
                       if (citizen &&
                           (p['can_share'] == true ||
                               p['share_location'] == true))

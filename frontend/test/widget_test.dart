@@ -42,6 +42,9 @@ SessionController testSession(String role) {
       );
     }
     if (request.url.path.endsWith('/users')) return http.Response('[]', 200);
+    if (request.url.path.endsWith('/prevention/tutorial')) {
+      return http.Response('{"completed":false,"items":[]}', 200);
+    }
     if (request.url.path.endsWith('/catalogs')) {
       return http.Response(
         jsonEncode([
@@ -211,7 +214,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Tu cuenta está activa'), findsOneWidget);
+    expect(find.text('Aprender y prevenir'), findsWidgets);
+    expect(find.text('1. Identifica acumulaciones'), findsOneWidget);
     expect(find.text('Usuarios'), findsNothing);
     await tester.pumpWidget(
       MaterialApp(

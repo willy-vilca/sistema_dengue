@@ -11,9 +11,50 @@ from test_phase2 import payload, send
 from test_phase2 import world as territory_world
 
 from app.models import Institution, utcnow
+from app.prevention_metrics import prevention_state
 from app.prevention_models import HomeReview, PointRevision
 
 world = territory_world
+
+
+def test_prevention_metrics_distinguish_incomplete_current_and_expired():
+    now = utcnow()
+    review = HomeReview(inventory_revision=2, reviewed_at=now, no_points=False)
+    counts = {"risk": 1, "protected": 3, "pending": 1, "eliminated": 9}
+    state = prevention_state(counts, 2, review, 7, now)
+    assert state["active"] == 5 and state["evaluated_points"] == 4
+    assert state["status"] == "risk" and state["risk_percent"] == 25
+    assert state["protection_percent"] == 75 and not state["evaluated"]
+    counts["pending"] = 0
+    state = prevention_state(counts, 2, review, 7, now)
+    assert state["evaluated"] and state["status"] == "risk"
+    expired = prevention_state(counts, 2, review, 7, now + timedelta(days=7))
+    assert expired["review_expired"] and not expired["evaluated"] and expired["status"] == "risk"
+    assert expired["current_protected"] == 0 and expired["declared_protection_percent"] == 75
+
+
+def test_worker_outside_sector_and_review_permissions(client, world):
+    home, types = setup_home(
+        client, world, "P3 fuera de asignación", -13.995, -75.665, owner="outsider", sector=1
+    )
+    root = f"/properties/{home['id']}"
+    outsider, worker = world["outsider"], world["worker"]
+    body = point_body(home, types, status="pending")
+    point = send(client, "POST", root + "/points", outsider, body, 201)
+    summary = send(client, "GET", root + "/prevention", outsider)
+    review = review_body(home, summary)
+    send(client, "POST", root + "/reviews", worker, review, 404)
+    send(client, "POST", root + "/points", worker, body, 404)
+    send(client, "GET", root + "/points/" + point["id"] + "/history", worker, status=404)
+    send(client, "GET", root + "/reviews", worker, status=404)
+    send(client, "POST", root + "/reviews", outsider, review, 201)
+    value = send(client, "GET", root + "/prevention", outsider)
+    assert value["review_current"] and not value["evaluated"] and value["status"] == "pending"
+    assert value["protection_percent"] is None and len(value["alerts"]) == 1
+    assert all(
+        a["property_id"] != home["id"] for a in send(client, "GET", "/prevention/alerts", worker)
+    )
+    assert len(send(client, "GET", root + "/reviews", world["admin"])) == 1
 
 
 def setup_home(client, world, suffix, lat, lng, owner="owner", sector=0):

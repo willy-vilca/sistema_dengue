@@ -8,6 +8,7 @@ import 'location_native.dart'
 import 'map_canvas.dart';
 import 'property_pages.dart';
 import 'territory_api.dart';
+import '../prevention/prevention_status.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({super.key, required this.api, required this.role});
@@ -185,13 +186,28 @@ class _MapPageState extends State<MapPage> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Wrap(
+                Wrap(
                   spacing: 14,
                   runSpacing: 8,
                   children: [
-                    _Legend(Icons.home, 'Inmueble autorizado'),
-                    _Legend(Icons.location_on_outlined, 'Ubicación compartida'),
-                    _Legend(Icons.crop_square, 'Perímetro configurado'),
+                    const _Legend(Icons.home, 'Inmueble autorizado'),
+                    const _Legend(
+                      Icons.location_on_outlined,
+                      'Ubicación compartida',
+                    ),
+                    const _Legend(Icons.crop_square, 'Perímetro configurado'),
+                    for (final status in [
+                      'risk',
+                      'protected',
+                      'pending',
+                      'not_evaluated',
+                      'no_points',
+                    ])
+                      _Legend(
+                        preventionIcon(status),
+                        preventionLabel(status),
+                        color: preventionColor(status),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -201,7 +217,9 @@ class _MapPageState extends State<MapPage> {
                       icon: Icons.map_outlined,
                       title: s['name'] as String,
                       subtitle:
-                          '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} evaluado(s)\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
+                          '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
+                          '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
+                          'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
                       actions: [
                         TextButton(
                           onPressed: () {
@@ -259,14 +277,15 @@ class _MapPageState extends State<MapPage> {
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend(this.icon, this.label);
+  const _Legend(this.icon, this.label, {this.color = const Color(0xff14685b)});
   final IconData icon;
   final String label;
+  final Color color;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 18, color: const Color(0xff14685b)),
+      Icon(icon, size: 18, color: color),
       const SizedBox(width: 5),
       Text(label, style: const TextStyle(fontSize: 12)),
     ],

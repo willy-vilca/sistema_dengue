@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../prevention/prevention_status.dart';
 import 'tile_native.dart' if (dart.library.js_interop) 'tile_web.dart' as tiles;
 
 class GeoPoint {
@@ -305,10 +306,27 @@ class _TerritoryMapState extends State<TerritoryMap> {
                                       ),
                                     )
                                   : Icon(
-                                      group.first['kind'] == 'shared'
+                                      group.first['prevention_status'] != null
+                                          ? preventionIcon(
+                                              group.first['prevention_status'],
+                                            )
+                                          : group.first['kind'] == 'shared'
                                           ? Icons.location_on_outlined
                                           : Icons.home,
-                                      color: const Color(0xff14685b),
+                                      color:
+                                          group.first['prevention_status'] !=
+                                              null
+                                          ? preventionColor(
+                                              group.first['prevention_status'],
+                                            )
+                                          : const Color(0xff14685b),
+                                      semanticLabel:
+                                          group.first['prevention_status'] ==
+                                              null
+                                          ? null
+                                          : preventionLabel(
+                                              group.first['prevention_status'],
+                                            ),
                                       size: 23,
                                     ),
                             ),

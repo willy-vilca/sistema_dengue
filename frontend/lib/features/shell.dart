@@ -13,6 +13,8 @@ import 'audit.dart';
 import 'territory/links_page.dart';
 import 'territory/map_page.dart';
 import 'territory/property_pages.dart';
+import 'prevention/learn_page.dart';
+import 'prevention/alerts_page.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -60,6 +62,17 @@ class _WorkspaceState extends State<Workspace> {
       admin || worker ? 'Mapa territorial' : 'Mapa de mi zona',
       Icons.travel_explore,
       MapPage(api: session.api, role: session.user!['role'] as String),
+    ),
+    if (!admin && !worker)
+      _Destination(
+        'Aprender y prevenir',
+        Icons.school_outlined,
+        LearnPage(api: session.api),
+      ),
+    _Destination(
+      'Avisos y revisiones',
+      Icons.notifications_outlined,
+      AlertsPage(api: session.api),
     ),
     if (!worker)
       _Destination(
@@ -471,20 +484,7 @@ class _OverviewState extends State<Overview> {
                 ),
         ),
       ] else
-        Panel(
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(
-              Icons.verified_user_outlined,
-              color: teal,
-              size: 36,
-            ),
-            title: const Text('Tu cuenta está activa'),
-            subtitle: Text(
-              'Organización: ${widget.session.institution['name']}',
-            ),
-          ),
-        ),
+        CitizenWelcome(api: widget.session.api),
     ],
   );
 }
