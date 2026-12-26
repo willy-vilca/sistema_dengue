@@ -57,7 +57,9 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
     return VisitBundle(visit, home, points, categories);
   }
 
-  void refresh() => setState(() => data = load());
+  void refresh() => setState(() {
+    data = load();
+  });
   Future<void> start(Json visit) async {
     final ok = await commandForm(
       context,

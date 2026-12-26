@@ -29,9 +29,9 @@ class _InspectionHistoryPageState extends State<InspectionHistoryPage> {
     widget.task,
     offset,
   );
-  void refresh() => setState(
-    () => data = widget.service.history(widget.id, widget.task, offset),
-  );
+  void refresh() => setState(() {
+    data = widget.service.history(widget.id, widget.task, offset);
+  });
   Future<void> openPhoto(Json e) async {
     final future = widget.service.evidence(e['id'] as String);
     await showDialog<void>(

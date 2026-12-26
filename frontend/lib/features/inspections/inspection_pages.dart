@@ -274,7 +274,9 @@ class _InspectionPageState extends State<InspectionPage> {
                 const SizedBox(height: 8),
                 AsyncPanel(
                   future: sectors,
-                  retry: () => setState(() => sectors = service.sectors()),
+                  retry: () => setState(() {
+                    sectors = service.sectors();
+                  }),
                   builder: (rows) => filter('Sector', sector, {
                     '': 'Todos',
                     for (final r in rows) '${r['id']}': '${r['name']}',
@@ -284,7 +286,9 @@ class _InspectionPageState extends State<InspectionPage> {
                   const SizedBox(height: 8),
                   AsyncPanel(
                     future: workers,
-                    retry: () => setState(() => workers = service.allWorkers()),
+                    retry: () => setState(() {
+                      workers = service.allWorkers();
+                    }),
                     builder: (rows) => filter('Trabajador', worker, {
                       '': 'Todos',
                       for (final r in rows) '${r['id']}': '${r['name']}',

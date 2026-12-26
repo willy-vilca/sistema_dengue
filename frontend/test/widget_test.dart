@@ -12,6 +12,27 @@ import 'package:http/testing.dart';
 
 SessionController testSession(String role) {
   final client = MockClient((request) async {
+    if (request.url.path.endsWith('/inspections/panel')) {
+      return http.Response(
+        jsonEncode({
+          'visits': {
+            'scheduled': 1,
+            'in_progress': 0,
+            'completed': 2,
+            'partial': 0,
+            'closed': 0,
+            'uninhabited': 0,
+            'denied': 0,
+            'rescheduled': 0,
+          },
+          'tasks': {'pending': 1, 'done': 0, 'verified': 0, 'reopened': 0},
+          'sectors': 2,
+          'expired_reviews': 0,
+          'pending_homes': 1,
+        }),
+        200,
+      );
+    }
     if (request.url.path.endsWith('/summary')) {
       return http.Response(
         jsonEncode({
@@ -186,7 +207,13 @@ void main() {
             )
             .first,
       );
-      await tester.tap(destination);
+      await Scrollable.ensureVisible(
+        tester.element(destination),
+        alignment: .5,
+      );
+      await tester.pumpAndSettle();
+      expect(destination.hitTestable(), findsOneWidget);
+      await tester.tap(destination.hitTestable());
       await tester.pumpAndSettle();
       expect(
         find.text(entry.$2),
@@ -228,6 +255,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Mis sectores'), findsOneWidget);
+    expect(find.text('Visitas programadas'), findsOneWidget);
     expect(find.text('Usuarios'), findsNothing);
   });
   test('API usa bearer en móvil y maneja errores estructurados', () async {

@@ -106,7 +106,9 @@ class FollowupDetailPage extends StatefulWidget {
 
 class _FollowupDetailPageState extends State<FollowupDetailPage> {
   late Future<Json> data = widget.service.task(widget.id);
-  void refresh() => setState(() => data = widget.service.task(widget.id));
+  void refresh() => setState(() {
+    data = widget.service.task(widget.id);
+  });
   Future<void> transition(Json task, String status) async {
     final ok = await commandForm(
       context,
