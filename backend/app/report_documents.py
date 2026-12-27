@@ -92,6 +92,7 @@ def xlsx(dataset, meta):
         )
         z.writestr("_rels/.rels", xml(rels))
         book = Element("workbook", {"xmlns": NS, "xmlns:r": REL})
+        SubElement(SubElement(book, "bookViews"), "workbookView")
         sheets = SubElement(book, "sheets")
         rels = Element("Relationships", xmlns=PKG)
         for i, title in enumerate(["Datos", "Criterios y totales"], 1):
