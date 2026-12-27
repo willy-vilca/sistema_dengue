@@ -9,6 +9,7 @@ import 'territory_api.dart';
 import '../prevention/home_prevention.dart';
 import '../inspections/inspection_pages.dart';
 import '../prevention/prevention_status.dart';
+import '../cases/cases_page.dart';
 
 String statusLabel(dynamic value) =>
     const {
@@ -556,6 +557,33 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                         icon: const Icon(Icons.assignment_outlined),
                         label: const Text('Inspecciones y seguimientos'),
                       ),
+                      if (citizen) ...[
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => Scaffold(
+                                appBar: AppBar(
+                                  title: const Text('Casos de mi vivienda'),
+                                ),
+                                body: SingleChildScrollView(
+                                  padding: const EdgeInsets.all(16),
+                                  child: CasesPage(
+                                    api: widget.service.api,
+                                    role: widget.role,
+                                    staff: false,
+                                    verify: false,
+                                    property: p,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.health_and_safety_outlined),
+                          label: const Text('Reportes de dengue'),
+                        ),
+                      ],
                     ],
                   ),
                 ),

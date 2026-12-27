@@ -17,6 +17,7 @@ import 'prevention/learn_page.dart';
 import 'prevention/alerts_page.dart';
 import 'inspections/inspection_pages.dart';
 import 'inspections/inspection_api.dart';
+import 'cases/cases_page.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -63,13 +64,29 @@ class _WorkspaceState extends State<Workspace> {
     _Destination(
       admin || worker ? 'Mapa territorial' : 'Mapa de mi zona',
       Icons.travel_explore,
-      MapPage(api: session.api, role: session.user!['role'] as String),
+      MapPage(
+        api: session.api,
+        role: session.user!['role'] as String,
+        caseAccess: session.user!['case_access'] == true,
+        caseVerify: session.user!['case_verify'] == true,
+      ),
     ),
     _Destination(
       'Inspecciones y seguimientos',
       Icons.assignment_outlined,
       InspectionPage(api: session.api, role: session.user!['role'] as String),
     ),
+    if (!worker || session.user!['case_access'] == true)
+      _Destination(
+        'Casos de dengue',
+        Icons.health_and_safety_outlined,
+        CasesPage(
+          api: session.api,
+          role: session.user!['role'] as String,
+          staff: session.user!['case_access'] == true && (admin || worker),
+          verify: session.user!['case_verify'] == true,
+        ),
+      ),
     if (!admin && !worker)
       _Destination(
         'Aprender y prevenir',

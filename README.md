@@ -100,7 +100,7 @@ Los builds anteriores son para pruebas locales. La distribución Android firmada
 
 ## Seguridad y privacidad
 
-Contraseñas Argon2, tokens aleatorios almacenados como hashes con caducidad y revocación, cookies HttpOnly para web con protección CSRF y almacenamiento seguro en Android. La API controla los permisos; no se confía en la visibilidad de menús para autorizar una operación. Los datos de dengue individuales serán accesibles únicamente a personal autorizado en fases posteriores. Trabajar con datos ficticios durante toda la evaluación.
+Contraseñas Argon2, tokens aleatorios almacenados como hashes con caducidad y revocación, cookies HttpOnly para web con protección CSRF y almacenamiento seguro en Android. La API controla los permisos; no se confía en la visibilidad de menús para autorizar una operación. Los reportes agrupados del domicilio solo se entregan al hogar vinculado y al personal con permiso de casos dentro de su ámbito. No se almacenan identificadores individuales de pacientes. Trabajar con datos ficticios durante toda la evaluación.
 
 ### Inspecciones de campo (Fase 4)
 
@@ -109,3 +109,13 @@ En el menú Inspecciones y seguimientos, los trabajadores consultan su carga, vi
 La observación de campo conserva la declaración previa y su versión; editar un punto observado indica actualización pendiente de verificar. Una visita cerrada o sin acceso no cuenta como completada. Cada acción conserva autor, fecha e historial; las fotografías son opcionales, sanitizadas y de acceso autorizado. Las inspecciones no certifican ausencia de dengue.
 
 Rutas API: `/inspections/panel`, `/inspections`, `/inspections/{id}`, `/inspections/{id}/start`, `/inspections/{id}/observations`, `/inspections/{id}/finish`, `/inspections/{id}/followups`, `/followups` y rutas de asignación, transición e historial (OpenAPI). Migración desde la fase anterior: `alembic upgrade head`.
+
+### Casos de dengue (Fase 5)
+
+El menú **Casos de dengue** permite declarar uno o varios diagnósticos comunicados en una vivienda. El ciudadano declara su fuente y acepta el aviso de privacidad; no registra nombres, DNI ni resultados de laboratorio. El personal requiere permiso de acceso a casos; la habilitación de verificación sanitaria es independiente y está desactivada por defecto. Se administra desde Usuarios. Cambiar permisos revoca las sesiones afectadas.
+
+Los estados distinguen reportado, en revisión, verificado parcial/total y descartado. La revisión de cantidades, el motivo, el responsable y las fechas se conservan en un historial separado; el seguimiento administrativo puede asignarse a personal autorizado y vincularse a inspecciones/acciones preventivas de la misma vivienda. Cerrar seguimiento no equivale a recuperación clínica ni altera los conteos. La API controla reintentos por UUID y advierte coincidencias de vivienda y fecha.
+
+El mapa de casos y los indicadores públicos no contienen marcadores de hogares, identificadores domiciliarios ni números exactos: se publica el trimestre calendario en curso con intervalos de cinco personas si al menos el umbral institucional (mínimo cinco viviendas distintas) tiene reportes, sin filtros de fechas, totales complementarios ni exportación comunitaria. Administradores sin permiso específico reciben esta vista; trabajadores sin permiso no acceden al módulo. El personal autorizado consulta métricas exactas dentro de su ámbito y puede copiar un CSV agregado (sin fichas ni datos individuales); los informes PDF/XLSX corresponden a fase 7. El diagnóstico comunicado no constituye confirmación oficial; no se activa ninguna campaña automáticamente. Antes de usar información real, revisar las autorizaciones, retención y riesgo residual de publicación de datos agregados.
+
+Rutas: `/cases`, `/cases/{id}`, `/cases/{id}/change`, `/cases/{id}/history`, `/cases/workers`, `/cases/summary`, `/cases/export`, `/territory/map?layer=cases`. Aplicar `alembic upgrade head` antes de arrancar; la revisión `56eb802dc0ed` agrega las entidades y la autorización independiente sin conceder nuevos permisos a cuentas existentes.

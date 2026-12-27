@@ -203,3 +203,32 @@ def test_concurrent_replay_and_stale_version(client, world):
     assert a["id"] == b["id"]
     change(client, admin, a, action="review")
     change(client, admin, a, 409, action="correct", quantity=1)
+
+
+def test_case_safety_invalid_permission_and_filters(client, world):
+    admin = world["admin"]
+    worker = login(client, "territory-worker@example.com", "Synthetic-Password-123!x")
+    user = send(client, "GET", "/auth/me", worker)
+    body = {k: user[k] for k in ("name", "email", "phone", "role", "active")}
+    body.update(case_access=False, case_verify=True, reason="Permiso inválido de QA")
+    send(client, "PATCH", "/admin/users/" + user["id"], admin, body, 422)
+    # Unauthorized worker cannot receive even the case overlay or export.
+    for path in ("/territory/map?layer=cases", "/cases/export", "/cases/summary"):
+        send(client, "GET", path, worker, status=403)
+    home = send(
+        client,
+        "POST",
+        "/properties",
+        admin,
+        payload(world, "Fecha futura", lat=-13.993, lng=-75.693),
+        201,
+    )
+    data = report_body(home, 1)
+    send(client, "POST", "/cases", admin, {**data, "diagnosis_date": "2099-01-01"}, 422)
+    send(client, "GET", "/cases/summary?date_from=2099-01-01", admin, status=422)
+    assert client.get("/api/v1/cases").status_code == 401
+    # Common property detail and map must not expose case metadata even to admin.
+    detail = send(client, "GET", "/properties/" + home["id"], admin)
+    assert not any("case" in key for key in detail)
+    ordinary_map = send(client, "GET", "/territory/map?layer=properties", admin)
+    assert all("reported" not in marker for marker in ordinary_map["markers"])

@@ -10,11 +10,20 @@ import 'property_pages.dart';
 import 'territory_api.dart';
 import '../prevention/prevention_status.dart';
 import '../inspections/inspection_status.dart';
+import '../cases/case_api.dart';
+import '../cases/cases_page.dart';
 
 class MapPage extends StatefulWidget {
-  const MapPage({super.key, required this.api, required this.role});
+  const MapPage({
+    super.key,
+    required this.api,
+    required this.role,
+    this.caseAccess = false,
+    this.caseVerify = false,
+  });
   final ApiClient api;
   final String role;
+  final bool caseAccess, caseVerify;
   @override
   State<MapPage> createState() => _MapPageState();
 }
@@ -28,6 +37,38 @@ class _MapPageState extends State<MapPage> {
   GeoPoint? focus;
   bool locating = false;
   bool get citizen => widget.role == 'citizen';
+  Future<void> openMarker(String id) async {
+    if (layer == 'cases' && widget.caseAccess && !citizen) {
+      try {
+        final property = await service.detail(id);
+        if (!mounted) return;
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Scaffold(
+              appBar: AppBar(title: const Text('Casos del inmueble')),
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: CasesPage(
+                  api: widget.api,
+                  role: widget.role,
+                  staff: true,
+                  verify: widget.caseVerify,
+                  property: property,
+                ),
+              ),
+            ),
+          ),
+        );
+      } catch (e) {
+        if (mounted) notifyUser(context, errorMessage(e));
+      }
+    } else {
+      await openProperty(context, service, widget.role, id);
+    }
+    if (mounted) refresh();
+  }
+
   void refresh() => setState(() {
     data = service.map(sector: sector, layer: layer);
   });
@@ -140,6 +181,11 @@ class _MapPageState extends State<MapPage> {
                               value: 'inspections',
                               child: Text('Visitas de inspección'),
                             ),
+                          if (widget.role != 'worker' || widget.caseAccess)
+                            const DropdownMenuItem(
+                              value: 'cases',
+                              child: Text('Casos de dengue'),
+                            ),
                         ],
                         onChanged: (v) {
                           layer = v ?? 'properties';
@@ -185,10 +231,7 @@ class _MapPageState extends State<MapPage> {
                         .toList(),
                     markers: pins,
                     height: 440,
-                    onOpen: (id) async {
-                      await openProperty(context, service, widget.role, id);
-                      if (mounted) refresh();
-                    },
+                    onOpen: openMarker,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -196,44 +239,64 @@ class _MapPageState extends State<MapPage> {
                   spacing: 14,
                   runSpacing: 8,
                   children: [
-                    const _Legend(Icons.home, 'Inmueble autorizado'),
-                    const _Legend(
-                      Icons.location_on_outlined,
-                      'Ubicación compartida',
-                    ),
-                    const _Legend(Icons.crop_square, 'Perímetro configurado'),
-                    if (layer == 'inspections')
-                      for (final status in visitStates.keys)
-                        _Legend(
-                          visitIcon(status),
-                          visitLabel(status),
-                          color: visitColor(status),
-                        )
-                    else
-                      for (final status in [
-                        'risk',
-                        'protected',
-                        'pending',
-                        'not_evaluated',
-                        'no_points',
-                      ])
-                        _Legend(
-                          preventionIcon(status),
-                          preventionLabel(status),
-                          color: preventionColor(status),
+                    if (layer == 'cases') ...[
+                      const _Legend(
+                        Icons.crop_square,
+                        'Sector con datos agregados',
+                      ),
+                      if (widget.caseAccess && !citizen)
+                        const _Legend(
+                          Icons.home,
+                          'Vivienda con reporte (acceso restringido)',
                         ),
+                    ] else ...[
+                      const _Legend(Icons.home, 'Inmueble autorizado'),
+                      const _Legend(
+                        Icons.location_on_outlined,
+                        'Ubicación compartida',
+                      ),
+                      const _Legend(Icons.crop_square, 'Perímetro configurado'),
+                      if (layer == 'inspections')
+                        for (final status in visitStates.keys)
+                          _Legend(
+                            visitIcon(status),
+                            visitLabel(status),
+                            color: visitColor(status),
+                          )
+                      else
+                        for (final status in [
+                          'risk',
+                          'protected',
+                          'pending',
+                          'not_evaluated',
+                          'no_points',
+                        ])
+                          _Legend(
+                            preventionIcon(status),
+                            preventionLabel(status),
+                            color: preventionColor(status),
+                          ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (layer == 'cases')
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      'Período: ${result['period_from']} – ${result['period_to']}. $caseNotice',
+                    ),
+                  ),
                 for (final s in sectors)
                   Panel(
                     child: RecordTile(
                       icon: Icons.map_outlined,
                       title: s['name'] as String,
-                      subtitle:
-                          '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
-                          '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
-                          'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
+                      subtitle: layer == 'cases'
+                          ? caseSummaryText(s)
+                          : '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
+                                '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
+                                'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
                       actions: [
                         TextButton(
                           onPressed: () {
@@ -269,17 +332,11 @@ class _MapPageState extends State<MapPage> {
                               title: Text(p['code'] as String),
                               subtitle: layer == 'inspections'
                                   ? Text(visitLabel(p['inspection_status']))
+                                  : layer == 'cases'
+                                  ? Text('${p['reported']} reportados')
                                   : null,
                               trailing: const Icon(Icons.chevron_right),
-                              onTap: () async {
-                                await openProperty(
-                                  context,
-                                  service,
-                                  widget.role,
-                                  p['id'] as String,
-                                );
-                                if (mounted) refresh();
-                              },
+                              onTap: () => openMarker(p['id'] as String),
                             ),
                         if (pins.length > 12)
                           const Text(

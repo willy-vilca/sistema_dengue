@@ -82,6 +82,11 @@ class _UsersPageState extends State<UsersPage> {
               'Autorizar acceso restringido a casos',
               type: 'bool',
             ),
+            FieldSpec(
+              'case_verify',
+              'Autorizar verificación sanitaria (requiere acceso a casos)',
+              type: 'bool',
+            ),
           ],
           (v) async {
             await widget.api.request('POST', '/admin/users', body: v);
@@ -129,6 +134,12 @@ class _UsersPageState extends State<UsersPage> {
               'case_access',
               'Autorizar acceso restringido a casos',
               initial: u['case_access'],
+              type: 'bool',
+            ),
+            FieldSpec(
+              'case_verify',
+              'Autorizar verificación sanitaria (requiere acceso a casos)',
+              initial: u['case_verify'] == true,
               type: 'bool',
             ),
             const FieldSpec(
