@@ -1,5 +1,7 @@
 """Versioned territorial API; privacy boundaries enforced independently of the UI."""
 
+from datetime import date
+
 from fastapi import APIRouter, Query
 from sqlalchemy import select
 
@@ -61,8 +63,10 @@ def territorial_map(
     db: Db,
     sector_id: str | None = None,
     layer: str = Query("properties", pattern="^(properties|sectors|inspections|cases)$"),
+    date_from: date | None = None,
+    date_to: date | None = None,
 ):
-    return map_data(db, auth.user, sector_id, layer)
+    return map_data(db, auth.user, sector_id, layer, date_from, date_to)
 
 
 @router.get("/properties")

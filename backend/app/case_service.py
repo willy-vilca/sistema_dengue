@@ -382,8 +382,8 @@ def aggregate(db, user, *, date_from=None, date_to=None, sector_id=None):
     }
 
 
-def map_data(db, user, sector_id):
-    summary = aggregate(db, user, sector_id=sector_id)
+def map_data(db, user, sector_id, date_from=None, date_to=None):
+    summary = aggregate(db, user, sector_id=sector_id, date_from=date_from, date_to=date_to)
     markers = []
     if staff(user):
         # Only authorized workers/admins: exact home markers for this period.

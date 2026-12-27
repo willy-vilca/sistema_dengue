@@ -431,11 +431,13 @@ def list_properties(db, user, *, sector_id, status, search, offset, limit):
     return [summary(*row, config.timezone, states[row[0].id]) for row in rows]
 
 
-def map_data(db, user, sector_id, layer):
+def map_data(db, user, sector_id, layer, date_from=None, date_to=None):
+    if date_from and date_to and date_from > date_to:
+        fail(422, "invalid_period", "Selecciona un período válido.")
     if layer == "cases":
         from .case_service import map_data as case_map
 
-        return case_map(db, user, sector_id)
+        return case_map(db, user, sector_id, date_from, date_to)
     sectors = list(
         db.scalars(
             select(Sector)
@@ -500,7 +502,7 @@ def map_data(db, user, sector_id, layer):
     if layer == "inspections":
         from .inspection_service import inspection_markers
 
-        markers = inspection_markers(db, user, ids)
+        markers = inspection_markers(db, user, ids, date_from, date_to)
     return {
         "sectors": [
             {

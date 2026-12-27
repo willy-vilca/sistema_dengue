@@ -1,3 +1,4 @@
+from datetime import date
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query
@@ -6,6 +7,7 @@ from sqlalchemy import delete, func, or_, select
 from ..audit import record
 from ..errors import fail
 from ..models import AuditEvent, Sector, User, WorkerSector
+from ..report_filters import Filters
 from ..schemas import (
     Assignments,
     AuditView,
@@ -196,14 +198,32 @@ def audit(
     auth: Admin,
     db: Db,
     action: str | None = Query(None, max_length=60),
+    actor: str | None = Query(None, max_length=120),
+    entity: str | None = Query(None, max_length=60),
+    entity_id: str | None = Query(None, max_length=80),
+    date_from: date | None = None,
+    date_to: date | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
 ):
-    stmt = select(AuditEvent)
+    stmt = select(AuditEvent, User.name).outerjoin(User, User.id == AuditEvent.actor_id)
+    if actor:
+        stmt = stmt.where(
+            or_(AuditEvent.actor_id == actor, User.name.icontains(actor, autoescape=True))
+        )
+    if entity:
+        stmt = stmt.where(AuditEvent.entity == entity)
+    if entity_id:
+        stmt = stmt.where(AuditEvent.entity_id == entity_id)
+    stmt = (
+        Filters(date_from=date_from, date_to=date_to)
+        .validate(db)
+        .period(stmt, AuditEvent.occurred_at, timestamp=True)
+    )
     if action:
         stmt = stmt.where(AuditEvent.action == action)
     timezone = institution(db).timezone
-    events = db.scalars(
+    events = db.execute(
         stmt.order_by(AuditEvent.occurred_at.desc(), AuditEvent.id).offset(offset).limit(limit)
     )
     return [
@@ -213,7 +233,9 @@ def audit(
                     "%d/%m/%Y %H:%M"
                 ),
                 "timezone": timezone,
+                "actor_name": name,
+                "source": "Sistema" if event.actor_id is None else "Cuenta autenticada",
             }
         )
-        for event in events
+        for event, name in events
     ]

@@ -782,15 +782,22 @@ def alert_messages(db, user, home):
     return messages
 
 
-def inspection_markers(db, user, sector_ids):
+def inspection_markers(db, user, sector_ids, date_from=None, date_to=None):
     if user.role == "citizen":
         fail(403, "forbidden_layer", "La capa de visitas es de uso operativo.")
-    visits = db.scalars(
+    query = (
         visit_query(db, user)
         .join(Property, Property.id == Inspection.property_id)
         .where(Property.status == "active", Property.sector_id.in_(sector_ids))
-        .order_by(Inspection.schedule_date.desc(), Inspection.created_at.desc())
-        .limit(2000)
+    )
+    if date_from:
+        query = query.where(Inspection.schedule_date >= date_from)
+    if date_to:
+        query = query.where(Inspection.schedule_date <= date_to)
+    visits = db.scalars(
+        query.order_by(
+            Inspection.schedule_date.desc(), Inspection.created_at.desc(), Inspection.id
+        ).limit(2000)
     )
     markers = {}
     for visit in visits:

@@ -189,6 +189,8 @@ class AuditView(BaseModel):
     timezone: str = ""
     actor_id: str | None
     actor_role: str
+    actor_name: str | None = None
+    source: str = ""
     action: str
     entity: str
     entity_id: str
