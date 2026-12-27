@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/api.dart';
 import '../prevention/prevention_status.dart';
 import '../inspections/inspection_status.dart';
+import '../campaigns/campaign_status.dart';
 import 'tile_native.dart' if (dart.library.js_interop) 'tile_web.dart' as tiles;
 
 class GeoPoint {
@@ -307,7 +308,12 @@ class _TerritoryMapState extends State<TerritoryMap> {
                                       ),
                                     )
                                   : Icon(
-                                      group.first['inspection_status'] != null
+                                      group.first['campaign_status'] != null
+                                          ? interventionIcon(
+                                              group.first['campaign_status'],
+                                            )
+                                          : group.first['inspection_status'] !=
+                                                null
                                           ? visitIcon(
                                               group.first['inspection_status'],
                                             )
@@ -320,8 +326,12 @@ class _TerritoryMapState extends State<TerritoryMap> {
                                           ? Icons.location_on_outlined
                                           : Icons.home,
                                       color:
-                                          group.first['inspection_status'] !=
-                                              null
+                                          group.first['campaign_status'] != null
+                                          ? interventionColor(
+                                              group.first['campaign_status'],
+                                            )
+                                          : group.first['inspection_status'] !=
+                                                null
                                           ? visitColor(
                                               group.first['inspection_status'],
                                             )
@@ -332,8 +342,12 @@ class _TerritoryMapState extends State<TerritoryMap> {
                                             )
                                           : const Color(0xff14685b),
                                       semanticLabel:
-                                          group.first['inspection_status'] !=
-                                              null
+                                          group.first['campaign_status'] != null
+                                          ? interventionLabel(
+                                              group.first['campaign_status'],
+                                            )
+                                          : group.first['inspection_status'] !=
+                                                null
                                           ? visitLabel(
                                               group.first['inspection_status'],
                                             )

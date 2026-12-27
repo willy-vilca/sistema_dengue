@@ -5,6 +5,7 @@ import '../../core/components.dart';
 import '../../core/theme.dart';
 import 'home_prevention.dart';
 import '../inspections/inspection_pages.dart';
+import '../campaigns/campaign_pages.dart';
 import 'learn_page.dart';
 import 'prevention_api.dart';
 
@@ -64,6 +65,29 @@ class _AlertsPageState extends State<AlertsPage> {
           icon: const Icon(Icons.refresh),
         ),
       ),
+      if (widget.role == 'citizen')
+        Panel(
+          child: ListTile(
+            leading: const Icon(Icons.event_note_outlined),
+            title: const Text('Campañas de mi zona'),
+            subtitle: const Text(
+              'Consulta los avisos y las jornadas de tu vivienda.',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Campañas')),
+                  body: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: CampaignsPage(api: widget.api, role: widget.role),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       AsyncPanel(
         future: data,
         retry: reload,

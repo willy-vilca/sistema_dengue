@@ -18,6 +18,7 @@ import 'prevention/alerts_page.dart';
 import 'inspections/inspection_pages.dart';
 import 'inspections/inspection_api.dart';
 import 'cases/cases_page.dart';
+import 'campaigns/campaign_pages.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -87,6 +88,11 @@ class _WorkspaceState extends State<Workspace> {
           verify: session.user!['case_verify'] == true,
         ),
       ),
+    _Destination(
+      'Campañas',
+      Icons.event_note_outlined,
+      CampaignsPage(api: session.api, role: session.user!['role'] as String),
+    ),
     if (!admin && !worker)
       _Destination(
         'Aprender y prevenir',
