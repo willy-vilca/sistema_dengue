@@ -1,6 +1,6 @@
 # Fase 6 — Campañas de fumigación
 
-Fecha: 27/12/2026. Estado: **implementación, pruebas backend, Flutter, builds y aceptación HTTP aprobadas; pendiente recorrido visual complementario Android/web y cierre oficial**.
+Fecha: 27/12/2026. Estado: **Cerrada — implementación, backend, Flutter, artefactos, TP-08, recorrido real Android/web y contraste de persistencia aprobados**.
 
 ## Alcance y decisiones
 
@@ -18,16 +18,16 @@ Se revisaron AGENTS.md, el documento de alcance completo, las 8 fases, TP-08 y e
 
 | ID | Requisito y evidencia | Estado actual |
 |---|---|---|
-| RF-F01 | Creación/edición de borrador, fechas, rondas y estados. API valida plan y bloquea ejecución antes de iniciar; cancelación preserva historial. Prueba de planificación Flutter. | Backend y Flutter aprobados; UI real pendiente |
-| RF-F02 | Sector, individual, polígono válido, nuevo inmueble no se añade, retiro/reactivación con motivo; conserva tareas y eventos. | Backend y Flutter aprobados; UI real pendiente |
-| RF-F03 | Asignación por campaña, ronda, sector e inmueble, dos trabajadores y brigadas; autorización actual y ejecutor diferenciado. | Backend y Flutter aprobados; UI real pendiente |
-| RF-F04 | Mapas independientes, fuera de campaña, leyendas, cobertura de tareas y ronda; 1/3 frente a 0/3 en prueba HTTP. | Backend y build aprobados; UI real pendiente |
-| RF-F05 | Resultados, vivienda cerrada, parcial, reprogramación, saneado de fotos, historial, reintento concurrente, doble ejecución rechazada y rectificación autorizada. | Backend y Flutter aprobados; UI real pendiente |
-| RF-F06 | Progreso total/sector/trabajador/ronda, cobertura completa, historial y cierre con 5 pendientes de 6 tareas sin falsear estados. | Backend y build aprobados; UI real pendiente |
-| RF-F07 | Aviso de sector, agenda propia y retiro, ciudadano sin otros códigos, coordenadas, resultados privados o evidencia; prohibición de escritura. | Backend y Flutter aprobados; UI real pendiente |
+| RF-F01 | Creación/edición de borrador, fechas, rondas y estados. API valida plan y bloquea ejecución antes de iniciar; cancelación preserva historial. Prueba de planificación Flutter. En portal se programó, inició y cerró el borrador QA previamente creado por API. | Aprobado: backend, Flutter y transiciones web |
+| RF-F02 | Sector, individual, polígono válido, nuevo inmueble no se añade, retiro/reactivación con motivo; conserva tareas y eventos. Padrón de dos viviendas y cuatro tareas constatado en portal y Android. | Aprobado: API, Flutter y consulta de padrón real |
+| RF-F03 | Asignación por campaña, ronda, sector e inmueble, dos trabajadores y brigadas; autorización actual y ejecutor diferenciado. Dos trabajadores autenticados en Android, cada uno con exclusivamente sus dos tareas. | Aprobado: backend, Flutter y Android |
+| RF-F04 | Mapas independientes, fuera de campaña, leyendas, cobertura de tareas y ronda; 1/3 frente a 0/3 en prueba HTTP; en portal, realizada/reprogramada en ronda 1 y ambas pendientes en ronda 2. | Aprobado: API, artefactos y portal |
+| RF-F05 | Resultados, vivienda cerrada, parcial, reprogramación, saneado de fotos, historial, reintento concurrente, doble ejecución rechazada y rectificación autorizada. En Android se guardó realizada, cerrada y reprogramada con motivo y fecha; historial y bloqueo de nueva jornada visibles. | Aprobado: backend, Flutter y Android |
+| RF-F06 | Progreso total/sector/trabajador/ronda, cobertura completa, historial y cierre con 5 pendientes de 6 tareas en HTTP; cierre real web con 3 pendientes de 4 tareas sin falsear estados. | Aprobado: backend, artefactos y portal |
+| RF-F07 | Aviso de sector, agenda propia y retiro, ciudadano sin otros códigos, coordenadas, resultados privados o evidencia; prohibición de escritura. Ciudadano en Android vio aviso y dos rondas de su vivienda, sin padrón ajeno o acciones de gestión. | Aprobado: backend, Flutter y Android |
 | RNF-01/02 | Autorización de roles, territorio/asignación, separación respecto a casos, protección de evidencias. | Backend aprobado |
 | RNF-03 | Restricciones FK/únicas, transacción, versiones, UUID, intentos concurrentes y corrección del resultado. | Backend aprobado |
-| RNF-04/08 | Formularios con motivo, fechas, carga/error/vacío, listados paginados, atribución OSM e iconos/etiquetas; mapa sin dependencia de foto o basemap. | Dart/Flutter/build aprobados; UI real pendiente |
+| RNF-04/08 | Formularios con motivo, fechas, carga/error/vacío, listados paginados, atribución OSM e iconos/etiquetas; mapa sin dependencia de foto o basemap. Comprobados formularios, estados, navegación y mapa en las interfaces reales. | Aprobado: Dart/Flutter, artefactos y recorrido visual |
 
 ## Evidencias ejecutadas
 
@@ -37,7 +37,10 @@ Se revisaron AGENTS.md, el documento de alcance completo, las 8 fases, TP-08 y e
 - APK: 182 552 720 bytes, 27/12/2026 13:38:46, SHA-256 18EA0D5E3BCA83AD4D250FBCBACC6A0EA1AAE88A6F91D74953C3DA58389BC363. CRC ZIP correcto; ABI arm64-v8a/armeabi-v7a/x86_64; apksigner verifica firma v2, un firmante. No es la APK release de distribución de fase 8.
 - Web: main.dart.js 3 232 824 bytes, 27/12/2026 13:37:58, SHA-256 F6447CCE26BEC28348EE118C31AAF9CA98B41C47F79C0F20311CE1F50A393FFF. Contiene rutas de campaña, tareas, evidencias y candidatos; index.html generado correctamente.
 - HTTP real localhost en esquema QA: /health OK; campaña sintética de 3 viviendas y 2 rondas, total 6 tareas. Dos trabajadores con responsabilidades independientes; trabajador no asignado 404; ciudadano sin mapa/historial global 403; vecino de otro sector 404. Doble envío idéntico devuelve misma versión, nuevo envío de tarea realizada 409. Una realizada, una cerrada y después reprogramada, rectificación y nueva realización conservando tres eventos. Resultado de cierre: 1/6 tareas realizadas (16,7 %), 5 pendientes; ronda 1 1/3 (33,3 %), ronda 2 0/3; cobertura 0/3 viviendas completas. Mapas independientes y marcadores fuera de campaña. Inventario preventivo y reportes de dengue del propietario comparados antes/después: exactamente iguales. Evidencia local: docs/evidence/local/fase-06/tp08-http-summary.json (ignorada en Git por contener datos QA).
-- Git: d7cdb5e (backend y migración); 1ed7ffe (Flutter y tests). Se preparó un borrador QA separado para aceptación manual con dos viviendas y dos trabajadores, sin reutilizar datos reales. No se automatiza la UI cuando el control de seguridad de sesiones anteriores bloqueó acciones por posible telemetría externa; se requiere interacción directa del usuario.
+- Git: d7cdb5e (backend y migración); 1ed7ffe (Flutter y tests); 52b8531 (acta provisional). Se preparó un borrador QA separado para aceptación manual con dos viviendas y dos trabajadores, sin reutilizar datos reales.
+- Aceptación visual directa por el asistente el 27/12/2026: se accedió al portal localhost:8080 con administrador QA, al APK en Pixel 10a API 37 y a la campaña sintética preparada. No se repitió la automatización previamente bloqueada. El administrador programó e inició el borrador, observó cuatro tareas (dos inmuebles, dos rondas) y responsables diferenciados. En Android el trabajador titular registró la primera ronda como realizada con nota sintética; la ficha mostró ejecutor, fecha e historial, y el avance propio pasó de 0/2 a 1/2. El trabajador alterno visualizó únicamente sus dos tareas y registró vivienda cerrada y luego reprogramada para el 28/12/2026; los dos intentos se conservaron y la nueva jornada aún no estaba disponible. El ciudadano vio el aviso en Inicio, la campaña de su zona y la agenda de su vivienda (ronda 1 realizada y ronda 2 pendiente), sin información de la otra vivienda ni acciones administrativas.
+- Aceptación en portal: actualización de los resultados de Android a 1/4 tareas realizadas (25 %), 0/2 viviendas con todas las rondas completas, 3 tareas sin realizar, 0 sin responsable. Sector 1/4; trabajador titular 1/2, ejecución propia 1; trabajador alterno 0/2, ejecución propia 0. El mapa de ronda 1 mostró realizada y reprogramada; ronda 2 mostró ambas pendientes, diferenciadas de viviendas fuera de campaña, con cartografía visible y atribución. El administrador confirmó explícitamente los tres pendientes, registró motivo de cierre y finalizó sin cambiar esos estados; el historial mostró programación, inicio, intervención, cierre de vivienda, reprogramación y cierre final con sus respectivos usuarios y fechas.
+- Contraste HTTP posterior de solo lectura sobre QA (campaña `QA Fase 6 - prueba de interfaz`): estado `completed`, avance 1/4 (25 %), cobertura 0/2; estados `performed`, `rescheduled`, `pending`, `pending`, próxima fecha 2026-12-28; exactamente un evento de resultado en la realizada y dos en la reprogramada; diez eventos de campaña, que incluyen creación, selección, asignaciones, transiciones y resultados. Cada trabajador solo obtiene sus dos tareas y recibe 404 para la del otro; ciudadano obtiene únicamente las dos propias sin coordenadas ni responsables, con mapa e historial global denegados (403). Mapas por ronda y marcadores fuera de campaña coinciden con la UI. Evidencia local `docs/evidence/local/fase-06/tp08-ui-persistence.json` (ignorada por Git). La creación/selección inicial del padrón, condiciones de concurrencia, rectificación, cancelación y evidencia fotográfica se validaron por pruebas API/Flutter, no mediante un nuevo recorrido visual de cada variante. Los datos son sintéticos; los registros de intervención no representan fumigaciones reales.
 
 ## Puerta de calidad
 
@@ -45,7 +48,7 @@ Se revisaron AGENTS.md, el documento de alcance completo, las 8 fases, TP-08 y e
 - [x] Implementación, migración versionada y revisión de arquitectura, seguridad, privacidad y consistencia.
 - [x] Regresión backend y TP-08 por PostgreSQL/API interna y HTTP real.
 - [x] Dart analyze, Flutter test (confirmación del usuario), artefactos APK/web comprobados.
-- [ ] Recorrido real de aceptación web/Android con admin, trabajador y ciudadano.
-- [ ] Confirmar persistencia del recorrido manual, actualizar acta definitiva y etiquetar fase.
+- [x] Recorrido real de aceptación web/Android con admin, ambos trabajadores y ciudadano.
+- [x] Confirmar persistencia del recorrido manual, actualizar acta definitiva y etiquetar fase `fase-06-cerrada`.
 
-**Decisión provisional:** No se declara oficialmente cerrada la Fase 6 hasta confirmar el recorrido visual y la persistencia de los cambios de aceptación. No se avanzará a la Fase 7 entretanto.
+**Decisión de cierre:** aprobada la Fase 6, con RF-F01–F07, TP-08 y la puerta de calidad de fase satisfechos, sin bloqueos graves ni requisitos obligatorios pendientes. Fase 7 habilitada para cuando el usuario solicite iniciarla. No se modificaron fuentes ni artefactos de compilación durante el cierre. Las pruebas con datos reales, el despliegue y la validación final integral no se consideran realizados; corresponden a las etapas y condiciones previstas para la entrega.
