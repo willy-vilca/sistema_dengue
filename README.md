@@ -2,7 +2,7 @@
 
 Sistema configurable de prevención comunitaria, control larvario y gestión territorial del dengue. Aplicación Android para ciudadanos y trabajadores, portal web para administración y API compartida con PostgreSQL.
 
-Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) cerrada y aprobada; Fase 4 (inspecciones de campo y correcciones) implementada, en verificación de aceptación. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md`, `docs/fases/fase-02.md` `docs/fases/fase-03.md` y `docs/fases/fase-04.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
+Actualmente: Fase 1 (cimientos y configuración) y Fase 2 (territorio, mapas y padrón) cerradas y aprobadas. Fase 3 (prevención e inventario de puntos de agua) cerrada y aprobada; Fase 4 (inspecciones de campo y correcciones) cerrada y aprobada, con Fase 5 habilitada y todavía no iniciada. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md`, `docs/fases/fase-02.md`, `docs/fases/fase-03.md` y `docs/fases/fase-04.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
 
 ## Estructura
 
