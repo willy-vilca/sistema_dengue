@@ -1,6 +1,6 @@
 # Fase 5 — Casos de dengue y privacidad territorial
 
-**Estado: implementación y comprobaciones automatizadas realizadas; aceptación Android/web pendiente.**
+**Estado: implementación y comprobaciones automatizadas realizadas; verificación manual complementaria de UI pendiente.**
 Fecha: 27/12/2026. Base: etiqueta `fase-04-cerrada`. Revisión Alembic: `56eb802dc0ed`.
 
 ## Diseño y control de cambios
@@ -33,16 +33,25 @@ Se revisaron AGENTS.md, alcance v1.0, prompt maestro y actas anteriores. Cobertu
 
 - PostgreSQL: `pytest -q` **27/27 aprobadas** (24 previas y 3 pruebas de escenarios de casos). Incluye concurrencia, permiso, revocación, aislamiento, conteos, comprobación de agregación por debajo/encima del umbral, exportación restringida, fecha futura, rechazo de permiso incompatible y mapa ordinario sin datos del módulo. Ruff sin errores.
 - Migración reproducida en esquema desechable desde la revisión de fase 4 con usuario preexistente: verificación desactivada por defecto; downgrade/upgrade y `alembic check` sin diferencias. También aplicada en QA local aislado, revisión anterior e81123b46393 y nueva 56eb802dc0ed; se conservan cuatro viviendas; todos los cinco usuarios sintéticos mantienen permiso de consulta y verificación desactivado hasta habilitación explícita.
-- Flutter: analizador Dart sin incidencias. Se agregaron 3 pruebas de widgets (formulario/reintento, vista sin permiso y controles de verificación). La ejecución directa de Flutter quedó esperando sin salida en el entorno del agente; se solicitó al usuario test y builds APK/web. No se considera aprobación hasta comprobar resultados.
-- Portal y backend local no estaban activos en la comprobación inicial; se solicitó arrancar los servidores de QA y mantener el emulador disponible. El APK/web de fase 4 no se considera evidencia de Fase 5.
+- Flutter: analizador Dart sin incidencias. Se agregaron 3 pruebas de widgets (formulario/reintento, vista sin permiso y controles de verificación). La ejecución directa de Flutter quedó esperando sin salida en el entorno del agente; se solicitó al usuario test y builds APK/web. El usuario confirmó que todos los tests Flutter pasaron y compiló ambos artefactos. Son 20 pruebas de widgets previstas (17 previas y 3 nuevas); no se reproduce una salida de test no suministrada.
+- Portal y backend local de fase 5 confirmados HTTP 200; /health responde conectado y OpenAPI incluye rutas de casos.
+
+## Aceptación local: artefactos y recorrido
+
+- APK debug: `frontend/build/app/outputs/flutter-apk/app-debug.apk`, 27/12/2026 03:55:48, 182 476 023 bytes, SHA-256 `5f3b086233276621dd4d6f3eb5e9f8c1dbb77316659e08cf3059a2a3148906a3`. CRC ZIP correcto, ABI arm64-v8a/armeabi-v7a/x86_64, firma APK v2 válida, un firmante, instalación y arranque real en emulador API 37. Se requirió reabrir el emulador tras una desconexión. Release firmado para distribución corresponde a fase 8.
+- Web release: `frontend/build/web/main.dart.js`, 27/12/2026 03:54:10, 3 155 362 bytes, SHA-256 `5ac4e04e50d81a8d20de582d3e5a24ad92cea4f069132ccb5638a7a116273a9a`. Contiene rutas/acciones nuevas; portal servido en localhost:8080.
+- Portal: inicio con admin sin permiso y panorama suprimido, edición de ambos permisos, habilitación del trabajador de consulta (sin verificación) y admin con verificación simulada; la sesión del admin se revocó al modificar sus permisos. Acceso posterior correcto, resumen autorizado y formulario de registro abierto. Capturas 01–06. La prueba automatizada adicional de guardado web fue bloqueada por control de seguridad por posible telemetría externa; no se eludió el control.
+- Android ciudadano: login, navegación, vista comunitaria por debajo del umbral, formulario de reporte con declaraciones, guardado de un reporte de cantidad 1 confirmado por HTTP y advertencia de duplicado en segunda solicitud sin guardar. Capturas 07, 08, 11, 12. La automatización adicional fue detenida por el mismo tipo de control; no se eludió. Se completaron los escenarios independientes por API local, con datos exclusivamente sintéticos.
+- HTTP real QA: autorreporte de tres personas tras confirmación de coincidencia; reenvío devuelve mismo ID; revisión, verificación parcial, cantidad superior rechazada, corrección a dos y verificación total; descarte del otro reporte y conservación de historial (ocho eventos); vínculo a visita y acción preventiva previas, asignación a trabajador y cierre/reapertura sin alterar total. Una vivienda con dos casos verificados; bajo umbral no publica cifra. Alta de personal en Sector A y rechazo del acceso fuera de ámbito. Cinco viviendas distintas en A, 13 reportados vigentes, 2 verificados, 11 pendientes; ciudadano ve banda 10–14 y cero marcadores (sin campos domiciliarios). Trabajador autorizado ve cinco marcadores del ámbito; vecino ajeno recibe 404; trabajador sin permiso recibe 403; ciudadano no exporta ni filtra fechas. CSV agregado del autorizado sin códigos de inmuebles. Evidencias locales `tp06-07-http-summary.json`, `tp06-07-extended.json`.
+- Se solicitó al usuario confirmación manual complementaria del flujo de validación web, trabajador y mapa comunitario Android para no repetir la automatización bloqueada. Ningún reporte o vivienda es real.
 
 ## Puerta de calidad
 
 - [x] Revisar alcance, AGENTS, prompt maestro y dependencias.
 - [x] Implementar modelos, migración, API, UI y permisos; revisión inicial de código.
 - [x] Regresión backend, PostgreSQL, pruebas TP-06/TP-07 por API interna, migración.
-- [ ] Pruebas Flutter y compilación de los dos artefactos actualizados.
-- [ ] Recorrido real Android/web: ciudadano, trabajador autorizado y sin permiso, admin, agregados, mapa, seguimiento, exportación, reinicio y contraste HTTP.
+- [x] Pruebas Flutter (confirmación del usuario) y compilación de los dos artefactos actualizados; verificación de web y APK.
+- [ ] Recorrido real Android/web: UI parcial aprobada, TP-06 y TP-07 HTTP aprobados. Pendiente comprobación manual complementaria de gestión y mapa.
 - [ ] Evidencias finales, revisión de UI, matriz definitiva y etiqueta de cierre.
 
 No avanzar a Fase 6 ni etiquetar Fase 5 como cerrada hasta cumplir los criterios obligatorios.
