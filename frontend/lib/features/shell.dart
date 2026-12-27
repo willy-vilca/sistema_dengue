@@ -19,6 +19,8 @@ import 'inspections/inspection_pages.dart';
 import 'inspections/inspection_api.dart';
 import 'cases/cases_page.dart';
 import 'campaigns/campaign_pages.dart';
+import 'reporting/dashboard.dart';
+import 'reporting/reports_page.dart';
 
 class _Destination {
   const _Destination(this.label, this.icon, this.page);
@@ -43,7 +45,7 @@ class _WorkspaceState extends State<Workspace> {
     _Destination(
       'Inicio',
       Icons.dashboard_outlined,
-      Overview(session: session),
+      admin ? AdminDashboard(api: session.api) : Overview(session: session),
     ),
     if (admin)
       _Destination(
@@ -121,6 +123,27 @@ class _WorkspaceState extends State<Workspace> {
         'Configuración',
         Icons.settings_outlined,
         InstitutionPage(session: session),
+      ),
+    if (admin)
+      _Destination(
+        'Supervisión',
+        Icons.groups_outlined,
+        ReportsPage(
+          key: const ValueKey('supervision'),
+          api: session.api,
+          caseAccess: session.user!['case_access'] == true,
+          supervision: true,
+        ),
+      ),
+    if (admin)
+      _Destination(
+        'Reportes',
+        Icons.summarize_outlined,
+        ReportsPage(
+          key: const ValueKey('reports'),
+          api: session.api,
+          caseAccess: session.user!['case_access'] == true,
+        ),
       ),
     if (admin)
       _Destination('Auditoría', Icons.history, AuditPage(api: session.api)),

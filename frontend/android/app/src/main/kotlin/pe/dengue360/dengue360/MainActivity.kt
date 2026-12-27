@@ -2,6 +2,8 @@ package pe.dengue360.dengue360
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
@@ -19,6 +21,9 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val channelName = "pe.dengue360/location"
     private val permissionRequest = 360
+    private val reportRequest = 361
+    private var pendingReport: MethodChannel.Result? = null
+    private var reportBytes: ByteArray? = null
     private val handler = Handler(Looper.getMainLooper())
     private var pending: MethodChannel.Result? = null
     private var cancelSignal: CancellationSignal? = null
@@ -28,6 +33,35 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pe.dengue360/reports").setMethodCallHandler { call, result ->
+            if (call.method != "save") {
+                result.notImplemented()
+            } else if (pendingReport != null) {
+                result.error("busy", "Ya hay una descarga en curso.", null)
+            } else {
+                val bytes = call.argument<ByteArray>("bytes")
+                val name = call.argument<String>("filename")
+                val mime = call.argument<String>("mime")
+                if (bytes == null || name == null || mime == null) {
+                    result.error("invalid", "Archivo inválido.", null)
+                } else {
+                    pendingReport = result
+                    reportBytes = bytes
+                    try {
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = mime
+                            putExtra(Intent.EXTRA_TITLE, name)
+                        }
+                        startActivityForResult(intent, reportRequest)
+                    } catch (_: Exception) {
+                        pendingReport = null
+                        reportBytes = null
+                        result.error("unavailable", "No se pudo abrir el selector de archivos.", null)
+                    }
+                }
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             when (call.method) {
                 "tileCacheDirectory" -> result.success(cacheDir.resolve("map_tiles").absolutePath)
@@ -44,6 +78,28 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+    }
+
+    @Deprecated("Android activity result callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != reportRequest) return
+        val result = pendingReport ?: return
+        val bytes = reportBytes
+        pendingReport = null
+        reportBytes = null
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null || bytes == null) {
+            result.success(false)
+            return
+        }
+        try {
+            val output = contentResolver.openOutputStream(uri) ?: throw IllegalStateException()
+            output.use { it.write(bytes) }
+            result.success(true)
+        } catch (_: Exception) {
+            result.error("write_failed", "No se pudo guardar el archivo.", null)
         }
     }
 

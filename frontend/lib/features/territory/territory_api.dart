@@ -10,8 +10,20 @@ class TerritoryApi {
   Future<List<Json>> sectors() => api.list('/sectors');
   Future<List<Json>> catalogs(String category) =>
       api.list('/catalogs', query: {'category': category, 'limit': '200'});
-  Future<Json> map({String? sector, required String layer}) =>
-      api.get('/territory/map', query: {'layer': layer, 'sector_id': ?sector});
+  Future<Json> map({
+    String? sector,
+    required String layer,
+    String? from,
+    String? to,
+  }) => api.get(
+    '/territory/map',
+    query: {
+      'layer': layer,
+      'sector_id': ?sector,
+      'date_from': ?from,
+      'date_to': ?to,
+    },
+  );
   Future<List<Json>> properties({
     String? sector,
     String? status,

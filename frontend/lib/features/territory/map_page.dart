@@ -12,6 +12,8 @@ import '../prevention/prevention_status.dart';
 import '../inspections/inspection_status.dart';
 import '../cases/case_api.dart';
 import '../cases/cases_page.dart';
+import '../reporting/campaign_map_layer.dart';
+import '../reporting/report_filters.dart' show DateFilter;
 
 class MapPage extends StatefulWidget {
   const MapPage({
@@ -32,7 +34,7 @@ class _MapPageState extends State<MapPage> {
   late final service = TerritoryApi(widget.api);
   late Future<MapSettings> settings = service.settings();
   late Future<Json> data = service.map(layer: layer);
-  String? sector;
+  String? sector, from, to;
   String layer = 'properties';
   GeoPoint? focus;
   bool locating = false;
@@ -70,7 +72,12 @@ class _MapPageState extends State<MapPage> {
   }
 
   void refresh() => setState(() {
-    data = service.map(sector: sector, layer: layer);
+    data = service.map(
+      sector: sector,
+      layer: layer == 'campaigns' ? 'properties' : layer,
+      from: (layer == 'inspections' || layer == 'cases') ? from : null,
+      to: (layer == 'inspections' || layer == 'cases') ? to : null,
+    );
   });
   Future<void> gps() async {
     setState(() => locating = true);
@@ -170,12 +177,17 @@ class _MapPageState extends State<MapPage> {
                         items: [
                           const DropdownMenuItem(
                             value: 'properties',
-                            child: Text('Padrón de inmuebles'),
+                            child: Text('Prevención y padrón de inmuebles'),
                           ),
                           const DropdownMenuItem(
                             value: 'sectors',
                             child: Text('Resumen de sectores'),
                           ),
+                          if (widget.role == 'admin')
+                            const DropdownMenuItem(
+                              value: 'campaigns',
+                              child: Text('Campañas de fumigación'),
+                            ),
                           if (!citizen)
                             const DropdownMenuItem(
                               value: 'inspections',
@@ -189,9 +201,46 @@ class _MapPageState extends State<MapPage> {
                         ],
                         onChanged: (v) {
                           layer = v ?? 'properties';
+                          from = to = null;
                           refresh();
                         },
                       ),
+                      if (layer == 'inspections' ||
+                          (layer == 'cases' &&
+                              widget.caseAccess &&
+                              !citizen)) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          layer == 'cases'
+                              ? 'Fecha de diagnóstico (por defecto trimestre actual)'
+                              : 'Fecha programada de visita',
+                        ),
+                        DateFilter(
+                          label: 'Desde',
+                          value: from,
+                          onChanged: (v) => setState(() => from = v),
+                        ),
+                        DateFilter(
+                          label: 'Hasta',
+                          value: to,
+                          onChanged: (v) => setState(() => to = v),
+                        ),
+                        OutlinedButton(
+                          onPressed: () {
+                            if (from != null &&
+                                to != null &&
+                                from!.compareTo(to!) > 0) {
+                              notifyUser(
+                                context,
+                                'Selecciona un período válido.',
+                              );
+                            } else {
+                              refresh();
+                            }
+                          },
+                          child: const Text('Aplicar período'),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: locating ? null : gps,
@@ -203,148 +252,159 @@ class _MapPageState extends State<MapPage> {
                     ],
                   ),
                 ),
-                if (sectors.isEmpty)
-                  EmptyBox(
-                    citizen
-                        ? 'Registra o vincula una vivienda para consultar tu comunidad.'
-                        : 'No hay sectores disponibles con este filtro.',
-                  ),
-                Panel(
-                  padding: const EdgeInsets.all(8),
-                  child: TerritoryMap(
-                    settings: MapSettings(
-                      config.center,
-                      selected == null ? config.zoom : 16,
-                      config.tileUrl,
+                if (layer == 'campaigns')
+                  CampaignMapLayer(
+                    api: widget.api,
+                    settings: config,
+                    sector: sector,
+                  )
+                else ...[
+                  if (sectors.isEmpty)
+                    EmptyBox(
+                      citizen
+                          ? 'Registra o vincula una vivienda para consultar tu comunidad.'
+                          : 'No hay sectores disponibles con este filtro.',
                     ),
-                    focus:
-                        focus ??
-                        (selected == null
-                            ? null
-                            : centerOf(
-                                polygonPoints(selected['boundary']),
-                                config.center,
-                              )),
-                    polygons: sectors
-                        .map((s) => polygonPoints(s['boundary']))
-                        .where((p) => p.isNotEmpty)
-                        .toList(),
-                    markers: pins,
-                    height: 440,
-                    onOpen: openMarker,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 8,
-                  children: [
-                    if (layer == 'cases') ...[
-                      const _Legend(
-                        Icons.crop_square,
-                        'Sector con datos agregados',
+                  Panel(
+                    padding: const EdgeInsets.all(8),
+                    child: TerritoryMap(
+                      settings: MapSettings(
+                        config.center,
+                        selected == null ? config.zoom : 16,
+                        config.tileUrl,
                       ),
-                      if (widget.caseAccess && !citizen)
+                      focus:
+                          focus ??
+                          (selected == null
+                              ? null
+                              : centerOf(
+                                  polygonPoints(selected['boundary']),
+                                  config.center,
+                                )),
+                      polygons: sectors
+                          .map((s) => polygonPoints(s['boundary']))
+                          .where((p) => p.isNotEmpty)
+                          .toList(),
+                      markers: pins,
+                      height: 440,
+                      onOpen: openMarker,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 14,
+                    runSpacing: 8,
+                    children: [
+                      if (layer == 'cases') ...[
                         const _Legend(
-                          Icons.home,
-                          'Vivienda con reporte (acceso restringido)',
+                          Icons.crop_square,
+                          'Sector con datos agregados',
                         ),
-                    ] else ...[
-                      const _Legend(Icons.home, 'Inmueble autorizado'),
-                      const _Legend(
-                        Icons.location_on_outlined,
-                        'Ubicación compartida',
-                      ),
-                      const _Legend(Icons.crop_square, 'Perímetro configurado'),
-                      if (layer == 'inspections')
-                        for (final status in visitStates.keys)
-                          _Legend(
-                            visitIcon(status),
-                            visitLabel(status),
-                            color: visitColor(status),
-                          )
-                      else
-                        for (final status in [
-                          'risk',
-                          'protected',
-                          'pending',
-                          'not_evaluated',
-                          'no_points',
-                        ])
-                          _Legend(
-                            preventionIcon(status),
-                            preventionLabel(status),
-                            color: preventionColor(status),
+                        if (widget.caseAccess && !citizen)
+                          const _Legend(
+                            Icons.home,
+                            'Vivienda con reporte (acceso restringido)',
                           ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (layer == 'cases')
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Período: ${result['period_from']} – ${result['period_to']}. $caseNotice',
-                    ),
-                  ),
-                for (final s in sectors)
-                  Panel(
-                    child: RecordTile(
-                      icon: Icons.map_outlined,
-                      title: s['name'] as String,
-                      subtitle: layer == 'cases'
-                          ? caseSummaryText(s)
-                          : '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
-                                '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
-                                'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            sector = s['id'] as String;
-                            focus = centerOf(
-                              polygonPoints(s['boundary']),
-                              config.center,
-                            );
-                            refresh();
-                          },
-                          child: const Text('Centrar sector'),
+                      ] else ...[
+                        const _Legend(Icons.home, 'Inmueble autorizado'),
+                        const _Legend(
+                          Icons.location_on_outlined,
+                          'Ubicación compartida',
                         ),
-                      ],
-                    ),
-                  ),
-                if (!citizen && pins.isNotEmpty)
-                  Panel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Inmuebles visibles',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        const _Legend(
+                          Icons.crop_square,
+                          'Perímetro configurado',
                         ),
-                        for (final p in pins.take(12))
-                          if (p['id'] != null)
-                            ListTile(
-                              leading: Icon(
-                                layer == 'inspections'
-                                    ? visitIcon(p['inspection_status'])
-                                    : Icons.home_outlined,
-                              ),
-                              title: Text(p['code'] as String),
-                              subtitle: layer == 'inspections'
-                                  ? Text(visitLabel(p['inspection_status']))
-                                  : layer == 'cases'
-                                  ? Text('${p['reported']} reportados')
-                                  : null,
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => openMarker(p['id'] as String),
+                        if (layer == 'inspections')
+                          for (final status in visitStates.keys)
+                            _Legend(
+                              visitIcon(status),
+                              visitLabel(status),
+                              color: visitColor(status),
+                            )
+                        else
+                          for (final status in [
+                            'risk',
+                            'protected',
+                            'pending',
+                            'not_evaluated',
+                            'no_points',
+                          ])
+                            _Legend(
+                              preventionIcon(status),
+                              preventionLabel(status),
+                              color: preventionColor(status),
                             ),
-                        if (pins.length > 12)
-                          const Text(
-                            'Consulta todos los registros en el padrón de inmuebles.',
-                          ),
                       ],
-                    ),
+                    ],
                   ),
+                  const SizedBox(height: 12),
+                  if (layer == 'cases')
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Período: ${result['period_from']} – ${result['period_to']}. $caseNotice',
+                      ),
+                    ),
+                  for (final s in sectors)
+                    Panel(
+                      child: RecordTile(
+                        icon: Icons.map_outlined,
+                        title: s['name'] as String,
+                        subtitle: layer == 'cases'
+                            ? caseSummaryText(s)
+                            : '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
+                                  '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
+                                  'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              sector = s['id'] as String;
+                              focus = centerOf(
+                                polygonPoints(s['boundary']),
+                                config.center,
+                              );
+                              refresh();
+                            },
+                            child: const Text('Centrar sector'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (!citizen && pins.isNotEmpty)
+                    Panel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Inmuebles visibles',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          for (final p in pins.take(12))
+                            if (p['id'] != null)
+                              ListTile(
+                                leading: Icon(
+                                  layer == 'inspections'
+                                      ? visitIcon(p['inspection_status'])
+                                      : Icons.home_outlined,
+                                ),
+                                title: Text(p['code'] as String),
+                                subtitle: layer == 'inspections'
+                                    ? Text(visitLabel(p['inspection_status']))
+                                    : layer == 'cases'
+                                    ? Text('${p['reported']} reportados')
+                                    : null,
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => openMarker(p['id'] as String),
+                              ),
+                          if (pins.length > 12)
+                            const Text(
+                              'Consulta todos los registros en el padrón de inmuebles.',
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
               ],
             );
           },

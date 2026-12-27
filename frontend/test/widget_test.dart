@@ -33,6 +33,68 @@ SessionController testSession(String role) {
         200,
       );
     }
+    if (request.url.path.endsWith('/report-options')) {
+      return http.Response('{"sectors":[],"workers":[],"campaigns":[]}', 200);
+    }
+    if (request.url.path.endsWith('/dashboard')) {
+      return http.Response(
+        jsonEncode({
+          'snapshot': {
+            'registered': 2,
+            'evaluated': 1,
+            'active': 3,
+            'protected': 1,
+            'risk': 1,
+            'pending': 1,
+            'review_expired': 1,
+            'coverage_percent': 50,
+            'protection_percent': 50,
+            'risk_percent': 50,
+          },
+          'registered_total': 2,
+          'sectors_active': 2,
+          'workers_active': 1,
+          'campaigns': 1,
+          'visits': {'completed': 2},
+          'tasks': {'performed': 1, 'pending': 2},
+          'sectors': [],
+          'trend': [],
+          'expiry': [],
+          'cases': null,
+          'filters': {
+            'sector': 'Todos',
+            'worker': 'Todos',
+            'date_from': 'Sin límite',
+            'date_to': 'Sin límite',
+          },
+          'snapshot_basis': 'Estado actual',
+          'period_basis': 'Período operativo',
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    }
+    if (request.url.path.endsWith('/reports/homes') ||
+        request.url.path.endsWith('/reports/workers')) {
+      return http.Response(
+        jsonEncode({
+          'title': 'Reporte QA',
+          'basis': 'Fecha efectiva',
+          'columns': ['Código'],
+          'rows': [],
+          'total': 0,
+          'totals': {'Registros': 0},
+          'filters': {
+            'sector': 'Todos',
+            'worker': 'Todos',
+            'date_from': 'Sin límite',
+            'date_to': 'Sin límite',
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    }
     if (request.url.path.endsWith('/summary')) {
       return http.Response(
         jsonEncode({
@@ -160,7 +222,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Resumen operativo'), findsOneWidget);
+    expect(find.text('Panel de control'), findsOneWidget);
     expect(find.text('Usuarios'), findsOneWidget);
     await tester.tap(find.text('Usuarios'));
     await tester.pumpAndSettle();
@@ -188,7 +250,9 @@ void main() {
       ('Sectores', 'Nuevo territorio'),
       ('Catálogos', 'Nuevo elemento'),
       ('Configuración', 'Editar configuración'),
-      ('Auditoría', 'Filtrar por acción'),
+      ('Auditoría', 'Código de acción (opcional)'),
+      ('Supervisión', 'Supervisión de personal'),
+      ('Reportes', 'Reportes operativos'),
       ('Mi perfil', 'Editar perfil'),
     ]) {
       tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();

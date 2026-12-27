@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/components.dart';
+import 'reporting/report_filters.dart' show DateFilter;
 
 const actionLabels = {
   'user.created': 'Cuenta creada',
@@ -22,6 +23,7 @@ const actionLabels = {
   'institution.logo_removed': 'Logotipo retirado',
   'catalog.created': 'Elemento de catálogo creado',
   'catalog.updated': 'Elemento de catálogo modificado',
+  'report.exported': 'Reporte exportado',
 };
 
 class AuditPage extends StatefulWidget {
@@ -33,6 +35,37 @@ class AuditPage extends StatefulWidget {
 
 class _AuditPageState extends State<AuditPage> {
   String action = '';
+  final actionInput = TextEditingController();
+  final actorInput = TextEditingController();
+  final entityInput = TextEditingController();
+  final idInput = TextEditingController();
+  String actor = '', entity = '', entityId = '';
+  String? from, to, appliedFrom, appliedTo;
+
+  @override
+  void dispose() {
+    actionInput.dispose();
+    actorInput.dispose();
+    entityInput.dispose();
+    idInput.dispose();
+    super.dispose();
+  }
+
+  void apply() {
+    if (from != null && to != null && from!.compareTo(to!) > 0) {
+      notifyUser(context, 'La fecha inicial debe ser anterior a la final.');
+      return;
+    }
+    action = actionInput.text.trim();
+    actor = actorInput.text.trim();
+    entity = entityInput.text.trim();
+    entityId = idInput.text.trim();
+    appliedFrom = from;
+    appliedTo = to;
+    offset = 0;
+    refresh();
+  }
+
   int offset = 0;
   late Future<List<Json>> future;
   @override
@@ -47,6 +80,11 @@ class _AuditPageState extends State<AuditPage> {
       'limit': '30',
       'offset': '$offset',
       if (action.isNotEmpty) 'action': action,
+      if (actor.isNotEmpty) 'actor': actor,
+      if (entity.isNotEmpty) 'entity': entity,
+      if (entityId.isNotEmpty) 'entity_id': entityId,
+      'date_from': ?appliedFrom,
+      'date_to': ?appliedTo,
     },
   );
   void refresh() => setState(() {
@@ -79,7 +117,9 @@ class _AuditPageState extends State<AuditPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Fecha y hora: ${eventTimestamp(e)}'),
-              Text('Actor: ${e['actor_id'] ?? 'Sistema'}'),
+              Text('Actor: ${e['actor_name'] ?? e['actor_id'] ?? 'Sistema'}'),
+              Text('ID del actor: ${e['actor_id'] ?? 'Sistema'}'),
+              Text('Fuente: ${e['source'] ?? 'Cuenta autenticada'}'),
               Text('Rol: ${roleLabel(e['actor_role'] as String)}'),
               Text('Entidad: ${e['entity']} · ${e['entity_id']}'),
               if (e['reason'] != null) Text('Motivo: ${e['reason']}'),
@@ -129,26 +169,95 @@ class _AuditPageState extends State<AuditPage> {
         ),
       ),
       Panel(
-        child: DropdownButtonFormField<String>(
-          initialValue: action,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Filtrar por acción'),
-          items: [
-            const DropdownMenuItem(
-              value: '',
-              child: Text('Todas las operaciones'),
-            ),
-            for (final a in actionLabels.entries)
-              DropdownMenuItem(
-                value: a.key,
-                child: Text(a.value, overflow: TextOverflow.ellipsis),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: actionInput,
+              decoration: const InputDecoration(
+                labelText: 'Código de acción (opcional)',
+                hintText: 'report.exported, user.updated',
               ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final entry in actionLabels.entries.take(5))
+                  ActionChip(
+                    label: Text(entry.value),
+                    onPressed: () {
+                      actionInput.text = entry.key;
+                      apply();
+                    },
+                  ),
+                ActionChip(
+                  label: const Text('Exportaciones'),
+                  onPressed: () {
+                    actionInput.text = 'report.exported';
+                    apply();
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: actorInput,
+              decoration: const InputDecoration(
+                labelText: 'Actor (nombre o ID)',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: entityInput,
+              decoration: const InputDecoration(
+                labelText: 'Entidad (tipo)',
+                hintText: 'user, property, export',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: idInput,
+              decoration: const InputDecoration(labelText: 'ID de entidad'),
+            ),
+            const SizedBox(height: 8),
+            DateFilter(
+              label: 'Desde',
+              value: from,
+              onChanged: (v) => setState(() => from = v),
+            ),
+            DateFilter(
+              label: 'Hasta',
+              value: to,
+              onChanged: (v) => setState(() => to = v),
+            ),
+            Wrap(
+              spacing: 10,
+              children: [
+                FilledButton.icon(
+                  onPressed: apply,
+                  icon: const Icon(Icons.filter_alt_outlined),
+                  label: const Text('Buscar eventos'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    actionInput.clear();
+                    actorInput.clear();
+                    entityInput.clear();
+                    idInput.clear();
+                    setState(() {
+                      from = to = null;
+                    });
+                    apply();
+                  },
+                  child: const Text('Limpiar'),
+                ),
+              ],
+            ),
+            const Text(
+              'La auditoría general no incluye información sanitaria restringida.',
+            ),
           ],
-          onChanged: (v) {
-            action = v ?? '';
-            offset = 0;
-            refresh();
-          },
         ),
       ),
       const SizedBox(height: 16),
@@ -169,7 +278,7 @@ class _AuditPageState extends State<AuditPage> {
                       actionLabels[e['action']] ?? e['action'] as String,
                     ),
                     subtitle: Text(
-                      '${eventTimestamp(e)} · ${roleLabel(e['actor_role'] as String)}',
+                      '${eventTimestamp(e)} · ${e['actor_name'] ?? roleLabel(e['actor_role'] as String)}',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => detail(e),
