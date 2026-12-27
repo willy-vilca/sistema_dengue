@@ -1,6 +1,6 @@
 # Fase 5 — Casos de dengue y privacidad territorial
 
-**Estado: implementación y comprobaciones automatizadas realizadas; verificación manual complementaria de UI pendiente.**
+**Estado: cerrada y aprobada oficialmente.**
 Fecha: 27/12/2026. Base: etiqueta `fase-04-cerrada`. Revisión Alembic: `56eb802dc0ed`.
 
 ## Diseño y control de cambios
@@ -14,20 +14,20 @@ Se revisaron AGENTS.md, alcance v1.0, prompt maestro y actas anteriores. Cobertu
 - Exportación: CSV agregado autorizado (copiable desde UI), sin filas domiciliarias. Auditoría del acto de exportación sin datos sanitarios; PDF/XLSX quedan en Fase 7.
 - Interfaz: registro guiado, validación de cantidad, declaración y aviso, campo mínimo, aviso de duplicado, listado filtrado/historial/acciones, resumen, mapa y acceso desde Mi vivienda. Administrador con permiso puede gestionar; trabajador autorizado ve su territorio. Refresco cada 30 segundos en vistas de casos y manual. La aplicación no activa fumigaciones automáticamente.
 
-## Matriz de aceptación (provisional)
+## Matriz de aceptación definitiva
 
 | ID | Implementación y verificación | Estado |
 |---|---|---|
-| RF-D01 | Autorreporte 1 y varios; declaración y privacidad requeridas; rechaza cantidad 0, booleano, DNI adicional, fecha futura. UI con formulario. | API aprobado; UI pendiente |
-| RF-D02 | Alta de personal autorizado y asignación; trabajador sin permiso y ciudadano ajeno rechazados. | API aprobado; UI pendiente |
-| RF-D03 | Reportado, revisión, corrección con motivo, verificación parcial/total, descarte e historial; cierre separado. | API aprobado; UI pendiente |
-| RF-D04 | Permiso de verificación independiente, cantidad <= declarada, fuente, fecha y responsable. | API aprobado; UI pendiente |
-| RF-D05 | Repetición idéntica, concurrencia, aviso de posible duplicado, asociación a visita; seguimiento con responsable/plazo. | API aprobado; UI pendiente |
-| RF-D06 | Ciudadano sin marcadores; umbral por viviendas distintas; intervalo por sector; trabajador sin permiso rechazado incluso vía mapa/exportación. | API aprobado; UI pendiente |
-| RF-D07 | Totales de vigentes/verificados/pendientes y viviendas; descarte/corrección; CSV restringido; mapa y mensajes generales. | API aprobado; UI pendiente |
-| RNF-01/02 | Aislamiento por rol, autorización y territorio; sin datos reales; sin ID de casos en mapa ciudadano. | API aprobado; UI pendiente |
+| RF-D01 | Autorreporte 1 y varios; declaración y privacidad requeridas; rechaza cantidad 0, booleano, DNI adicional, fecha futura. UI con formulario. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D02 | Alta de personal autorizado y asignación; trabajador sin permiso y ciudadano ajeno rechazados. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D03 | Reportado, revisión, corrección con motivo, verificación parcial/total, descarte e historial; cierre separado. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D04 | Permiso de verificación independiente, cantidad <= declarada, fuente, fecha y responsable. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D05 | Repetición idéntica, concurrencia, aviso de posible duplicado, asociación a visita; seguimiento con responsable/plazo. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D06 | Ciudadano sin marcadores; umbral por viviendas distintas; intervalo por sector; trabajador sin permiso rechazado incluso vía mapa/exportación. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RF-D07 | Totales de vigentes/verificados/pendientes y viviendas; descarte/corrección; CSV restringido; mapa y mensajes generales. | Aprobado (API, pruebas Flutter y aceptación de UI) |
+| RNF-01/02 | Aislamiento por rol, autorización y territorio; sin datos reales; sin ID de casos en mapa ciudadano. | Aprobado (API, pruebas Flutter y aceptación de UI) |
 | RNF-03 | Migración desde fase 4, versión optimista, idempotencia concurrente, restricciones SQL, reintento. | Backend aprobado |
-| RNF-04 | Formularios guiados, estados y errores; pruebas de componentes y recorrido. | Análisis estático aprobado; pruebas/artefactos/UI pendientes |
+| RNF-04 | Formularios guiados, estados y errores; pruebas de componentes y recorrido. | Aprobado (análisis estático, pruebas, artefactos y UI) |
 
 ## Evidencia y pruebas ejecutadas
 
@@ -44,7 +44,8 @@ Se revisaron AGENTS.md, alcance v1.0, prompt maestro y actas anteriores. Cobertu
 - Android ciudadano: login, navegación, vista comunitaria por debajo del umbral, formulario de reporte con declaraciones, guardado de un reporte de cantidad 1 confirmado por HTTP y advertencia de duplicado en segunda solicitud sin guardar. Capturas 07, 08, 11, 12. La automatización adicional fue detenida por el mismo tipo de control; no se eludió. Se completaron los escenarios independientes por API local, con datos exclusivamente sintéticos.
 - HTTP real QA: autorreporte de tres personas tras confirmación de coincidencia; reenvío devuelve mismo ID; revisión, verificación parcial, cantidad superior rechazada, corrección a dos y verificación total; descarte del otro reporte y conservación de historial (ocho eventos); vínculo a visita y acción preventiva previas, asignación a trabajador y cierre/reapertura sin alterar total. Una vivienda con dos casos verificados; bajo umbral no publica cifra. Alta de personal en Sector A y rechazo del acceso fuera de ámbito. Cinco viviendas distintas en A, 13 reportados vigentes, 2 verificados, 11 pendientes; ciudadano ve banda 10–14 y cero marcadores (sin campos domiciliarios). Trabajador autorizado ve cinco marcadores del ámbito; vecino ajeno recibe 404; trabajador sin permiso recibe 403; ciudadano no exporta ni filtra fechas. CSV agregado del autorizado sin códigos de inmuebles. Evidencias locales `tp06-07-http-summary.json`, `tp06-07-extended.json`.
 - Regresión HTTP comparada con la evidencia de Fase 4: estados y verificaciones de los tres puntos originales, conteos de visitas y seguimientos coinciden; la capa ordinaria de inmuebles no expone casos y la auditoría general de exportación no contiene antes/después/motivo sanitarios. Reejecución completa de backend 27/27 en 8.55 s, Ruff sin errores.
-- Se solicitó al usuario confirmación manual complementaria del flujo de validación web, trabajador y mapa comunitario Android para no repetir la automatización bloqueada. Ningún reporte o vivienda es real.
+- Aceptación manual complementaria confirmada expresamente por el usuario el 27/12/2026: (1) revisión y verificación parcial de un reporte desde el portal; (2) consulta y mapa de casos por trabajador autorizado sin permiso de verificación sanitaria; (3) vista comunitaria en intervalos sin marcadores domiciliarios e historial propio del ciudadano. Los tres recorridos funcionaron correctamente según su confirmación. No se repitió la automatización bloqueada por telemetría.
+- Contraste de cierre en PostgreSQL QA, transacción de solo lectura: revisión Alembic `56eb802dc0ed`, reporte sintético del Sector B persistido con estado `partial`, 2 declarados, 1 verificado, 1 pendiente y verificador asignado; eventos `created`, `review` y `verify` con rol administrador. El servidor HTTP local no estaba activo al momento de este contraste; no fue necesario reiniciarlo para comprobar la persistencia. Ningún reporte o vivienda es real. La evidencia manual de Android corresponde a la confirmación del usuario, no a una nueva captura automatizada.
 
 ## Puerta de calidad
 
@@ -52,7 +53,7 @@ Se revisaron AGENTS.md, alcance v1.0, prompt maestro y actas anteriores. Cobertu
 - [x] Implementar modelos, migración, API, UI y permisos; revisión inicial de código.
 - [x] Regresión backend, PostgreSQL, pruebas TP-06/TP-07 por API interna, migración.
 - [x] Pruebas Flutter (confirmación del usuario) y compilación de los dos artefactos actualizados; verificación de web y APK.
-- [ ] Recorrido real Android/web: UI parcial aprobada, TP-06 y TP-07 HTTP aprobados. Pendiente comprobación manual complementaria de gestión y mapa.
-- [ ] Evidencias finales, revisión de UI, matriz definitiva y etiqueta de cierre.
+- [x] Recorrido real Android/web: TP-06 y TP-07 aprobados por API y aceptación manual complementaria de gestión y mapa confirmada por el usuario.
+- [x] Evidencias finales, revisión de UI, matriz definitiva y cierre documentado; etiqueta Git `fase-05-cerrada`.
 
-No avanzar a Fase 6 ni etiquetar Fase 5 como cerrada hasta cumplir los criterios obligatorios.
+**Decisión de cierre:** aprobada la Fase 5, sin bloqueos graves ni requisitos obligatorios pendientes. Fase 6 habilitada para cuando el usuario solicite iniciarla. No se modificaron fuentes ni artefactos durante el cierre.
