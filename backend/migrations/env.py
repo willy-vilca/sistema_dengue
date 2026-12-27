@@ -2,6 +2,7 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app import (
+    campaign_models,  # noqa: F401
     case_models,  # noqa: F401
     inspection_models,  # noqa: F401
     models,  # noqa: F401

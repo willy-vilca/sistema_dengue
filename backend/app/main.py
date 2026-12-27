@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException
 
 from .config import get_settings
 from .db import get_engine
-from .routes import admin, auth, cases, configuration, inspections, prevention, territory
+from .routes import admin, auth, campaigns, cases, configuration, inspections, prevention, territory
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -109,5 +109,6 @@ for router in (
     prevention.router,
     inspections.router,
     cases.router,
+    campaigns.router,
 ):
     app.include_router(router, prefix="/api/v1")

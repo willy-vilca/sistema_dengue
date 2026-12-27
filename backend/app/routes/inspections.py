@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from .. import inspection_service as svc
+from ..campaign_views import pending_tasks
 from ..errors import fail
 from ..inspection_models import FollowUp, Inspection, InspectionEvent
 from ..inspection_schemas import (
@@ -25,7 +26,7 @@ router = APIRouter(tags=["Inspecciones"])
 
 @router.get("/inspections/panel")
 def panel(auth: Current, db: Db):
-    return svc.panel(db, auth.user)
+    return {**svc.panel(db, auth.user), "campaign_tasks_pending": pending_tasks(db, auth.user)}
 
 
 @router.get("/inspections/workers")

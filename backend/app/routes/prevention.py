@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from ..audit import record
+from ..campaign_views import alerts_for_home
 from ..errors import fail
 from ..inspection_service import alert_messages
 from ..models import CatalogItem
@@ -79,7 +80,9 @@ def alerts(
         {
             "property_id": h.id,
             "code": h.code,
-            "messages": alerts_for(states[h.id]) + alert_messages(db, auth.user, h),
+            "messages": alerts_for(states[h.id])
+            + alert_messages(db, auth.user, h)
+            + alerts_for_home(db, auth.user, h),
             "next_review_at": states[h.id]["next_review_at"],
         }
         for h in homes
