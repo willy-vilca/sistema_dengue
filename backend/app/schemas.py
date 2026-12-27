@@ -36,6 +36,7 @@ class Registration(Strict):
 class CreateUser(Registration):
     role: Literal["admin", "worker"]
     case_access: bool = False
+    case_verify: bool = False
 
 
 class UserEdit(Strict):
@@ -45,6 +46,7 @@ class UserEdit(Strict):
     role: Role
     active: bool
     case_access: bool = False
+    case_verify: bool = False
     reason: str = Field(min_length=3, max_length=300)
 
 
@@ -79,6 +81,7 @@ class UserView(BaseModel):
     active: bool
     must_change_password: bool
     case_access: bool
+    case_verify: bool
     created_at: datetime
 
 

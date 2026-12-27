@@ -80,6 +80,7 @@ def new_user(payload: CreateUser, auth: Admin, db: Db):
         auth.user,
         temporary=True,
         case_access=payload.case_access,
+        case_verify=payload.case_verify,
     )
 
 
@@ -101,11 +102,14 @@ def edit_user(user_id: str, payload: UserEdit, auth: Admin, db: Db):
     before["name"] = user.name
     email_changed = user.email != email
     phone_changed = user.phone != (payload.phone or None)
-    old_identity = (user.email, user.role, user.active, user.case_access)
+    if payload.case_verify and (not payload.case_access or payload.role == "citizen"):
+        fail(422, "invalid_case_permission", "La verificación requiere acceso autorizado a casos.")
+    old_identity = (user.email, user.role, user.active, user.case_access, user.case_verify)
     user.name, user.email, user.phone = payload.name, email, payload.phone or None
     user.role, user.active = payload.role, payload.active
     user.case_access = payload.case_access if user.role != "citizen" else False
-    if old_identity != (user.email, user.role, user.active, user.case_access):
+    user.case_verify = payload.case_verify if user.role != "citizen" else False
+    if old_identity != (user.email, user.role, user.active, user.case_access, user.case_verify):
         invalidate_user_access(db, user, auth.user)
     record(
         db,

@@ -32,7 +32,7 @@ def user_snapshot(user: User) -> dict:
     # Personal email/phone/password omitted from general audit.
     return {
         key: getattr(user, key)
-        for key in ("id", "role", "active", "must_change_password", "case_access")
+        for key in ("id", "role", "active", "must_change_password", "case_access", "case_verify")
     }
 
 
@@ -44,7 +44,10 @@ def create_user(
     *,
     temporary: bool = False,
     case_access: bool = False,
+    case_verify: bool = False,
 ) -> User:
+    if case_verify and (not case_access or role == "citizen"):
+        fail(422, "invalid_case_permission", "La verificación requiere acceso autorizado a casos.")
     email = str(payload.email).lower()
     if db.scalar(select(User.id).where(User.email == email)):
         fail(409, "email_exists", "Ya existe una cuenta con este correo.")
@@ -56,6 +59,7 @@ def create_user(
         role=role,
         must_change_password=temporary,
         case_access=case_access if role != "citizen" else False,
+        case_verify=case_verify if role != "citizen" else False,
     )
     db.add(user)
     try:

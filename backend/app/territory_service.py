@@ -432,6 +432,10 @@ def list_properties(db, user, *, sector_id, status, search, offset, limit):
 
 
 def map_data(db, user, sector_id, layer):
+    if layer == "cases":
+        from .case_service import map_data as case_map
+
+        return case_map(db, user, sector_id)
     sectors = list(
         db.scalars(
             select(Sector)
