@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
-import '../prevention/home_prevention.dart' show Pagination;
 import 'followup_detail.dart';
 import 'inspection_api.dart';
 import 'inspection_status.dart';
@@ -333,7 +332,7 @@ class _InspectionPageState extends State<InspectionPage> {
                     ? 'No hay seguimientos con estos filtros.'
                     : 'No hay visitas con estos filtros.',
               ),
-            for (final r in rows)
+            for (final r in rows.take(recordPageSize))
               Panel(
                 child: RecordTile(
                   icon: tasks ? Icons.checklist : visitIcon(r['status']),

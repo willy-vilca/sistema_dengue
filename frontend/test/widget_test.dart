@@ -250,7 +250,7 @@ void main() {
       ('Sectores', 'Nuevo territorio'),
       ('Catálogos', 'Nuevo elemento'),
       ('Configuración', 'Editar configuración'),
-      ('Auditoría', 'Código de acción (opcional)'),
+      ('Auditoría', 'Tipo de acción'),
       ('Supervisión', 'Supervisión de personal'),
       ('Reportes', 'Reportes operativos'),
       ('Mi perfil', 'Editar perfil'),

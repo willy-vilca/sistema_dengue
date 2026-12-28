@@ -5,7 +5,6 @@ import '../../core/components.dart';
 import '../prevention/prevention_api.dart';
 import '../prevention/prevention_status.dart';
 import '../prevention/point_editor.dart';
-import '../prevention/home_prevention.dart' show Pagination;
 import '../territory/property_editor.dart' show newRequestId;
 import 'followup_detail.dart';
 import 'inspection_api.dart';
@@ -176,6 +175,16 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
 
   Future<void> followup(VisitBundle bundle, {Json? point}) async {
     final visit = bundle.visit;
+    List<Json> choices = [];
+    if (point == null) {
+      try {
+        choices = await prevention.pointOptions(visit['property_id'] as String);
+      } catch (e) {
+        if (mounted) notifyUser(context, errorMessage(e));
+        return;
+      }
+      if (!mounted) return;
+    }
     final fields = <CommandField>[
       if (point == null)
         CommandField(
@@ -184,7 +193,7 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
           initial: '',
           options: {
             '': 'Sin punto específico',
-            for (final p in bundle.points) '${p['id']}': '${p['name']}',
+            for (final p in choices) '${p['id']}': '${p['name']}',
           },
           required: false,
         ),
@@ -375,7 +384,7 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
                           const EmptyBox(
                             'Sin puntos activos registrados en esta página.',
                           ),
-                        for (final p in bundle.points) ...[
+                        for (final p in bundle.points.take(recordPageSize)) ...[
                           const Divider(),
                           Text(
                             '${p['name']}',
@@ -451,18 +460,26 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
                         ),
                         if (results.isEmpty)
                           const Text('Todavía no hay resultados registrados.'),
-                        for (final r in results) ...[
-                          const Divider(),
-                          Text(
-                            '${r['observed']['name']}',
-                            style: Theme.of(context).textTheme.titleMedium,
+                        RecordPages<Json>(
+                          items: results,
+                          builder: (context, page, start) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final r in page) ...[
+                                const Divider(),
+                                Text(
+                                  '${r['observed']['name']}',
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                Text(
+                                  '${r['declared'] == null ? 'Nuevo punto' : pointStates[r['declared']['status']]} → ${pointStates[r['observed']['status']]} · Versión ${r['point_version']}',
+                                ),
+                                Text('${r['actor']} · ${r['occurred_at_local']}'),
+                                if ('${r['note']}'.isNotEmpty) Text('${r['note']}'),
+                              ],
+                            ],
                           ),
-                          Text(
-                            '${r['declared'] == null ? 'Nuevo punto' : pointStates[r['declared']['status']]} → ${pointStates[r['observed']['status']]} · Versión ${r['point_version']}',
-                          ),
-                          Text('${r['actor']} · ${r['occurred_at_local']}'),
-                          if ('${r['note']}'.isNotEmpty) Text('${r['note']}'),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -490,23 +507,31 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
                           ),
                         if (tasks.isEmpty)
                           const Text('Sin seguimientos registrados.'),
-                        for (final task in tasks)
-                          ListTile(
-                            title: Text('${task['finding']}'),
-                            subtitle: Text(
-                              '${taskLabel(task['status'])} · ${displayDate(task['due_date'])}',
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () async {
-                              await openFollowup(
-                                context,
-                                widget.service,
-                                widget.role,
-                                '${task['id']}',
-                              );
-                              if (mounted) refresh();
-                            },
+                        RecordPages<Json>(
+                          items: tasks,
+                          builder: (context, page, start) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final task in page)
+                                ListTile(
+                                  title: Text('${task['finding']}'),
+                                  subtitle: Text(
+                                    '${taskLabel(task['status'])} · ${displayDate(task['due_date'])}',
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () async {
+                                    await openFollowup(
+                                      context,
+                                      widget.service,
+                                      widget.role,
+                                      '${task['id']}',
+                                    );
+                                    if (mounted) refresh();
+                                  },
+                                ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),

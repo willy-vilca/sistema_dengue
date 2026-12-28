@@ -3,19 +3,15 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
+import 'record_labels.dart';
 import 'http_client.dart'
     if (dart.library.js_interop) 'http_client_web.dart'
     as platform;
 
+export 'page_size.dart';
+
 typedef Json = Map<String, dynamic>;
-String roleLabel(String role) =>
-    const {
-      'admin': 'Administrador',
-      'worker': 'Trabajador',
-      'citizen': 'Ciudadano',
-    }[role] ??
-    role;
+String roleLabel(String role) => roleLabels[role] ?? 'Rol no reconocido';
 List<Json> jsonList(dynamic value) =>
     (value as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
@@ -95,7 +91,7 @@ class ApiClient {
       final fields = problem is Map ? problem['fields'] as List? : null;
       final extra = fields == null || fields.isEmpty
           ? ''
-          : ' (${fields.map((e) => (e as Map)['field'].toString().split('.').last).join(', ')})';
+          : ' (${fields.map((e) => fieldLabel((e as Map)['field'].toString().split('.').last)).toSet().join(', ')})';
       throw ApiFailure(
         problem is Map
             ? '${problem['message'] ?? 'No se pudo completar la acción.'}$extra'
@@ -113,4 +109,17 @@ class ApiClient {
       );
   Future<List<Json>> list(String path, {Map<String, String>? query}) async =>
       jsonList(await request('GET', path, query: query));
+
+  /// Complete authorized choices for selectors, not the paginated display.
+  Future<List<Json>> lookup(String path, {Map<String, String> query = const {}}) async {
+    const batchSize = 100;
+    final result = <Json>[];
+    for (int offset = 0; ; offset += batchSize) {
+      final batch = await list(path, query: {
+        ...query, 'offset': '$offset', 'limit': '$batchSize',
+      });
+      result.addAll(batch);
+      if (batch.length < batchSize) return result;
+    }
+  }
 }

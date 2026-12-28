@@ -4,7 +4,7 @@ import '../../core/api.dart';
 import '../../core/components.dart';
 import '../inspections/inspection_api.dart';
 import '../inspections/inspection_forms.dart';
-import '../inspections/inspection_status.dart' show isoDate;
+import '../inspections/inspection_status.dart' show isoDate, visitLabel;
 import 'case_api.dart';
 
 const _sources = {
@@ -76,9 +76,9 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
         final home = r['property_id'] as String;
         final options = await widget.service.workers(home);
         final visits = await InspectionApi(widget.service.api)
-            .visits(property: home);
+            .visitOptions(home);
         final tasks = await InspectionApi(widget.service.api)
-            .tasks(property: home);
+            .taskOptions(home);
         if (!mounted) return;
         if (options.isEmpty) {
           notifyUser(
@@ -113,7 +113,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
             options: {
               '': 'Sin vínculo',
               for (final v in visits)
-                v['id'] as String: '${v['schedule_date']} · ${v['status']}',
+                v['id'] as String: '${v['schedule_date']} · ${visitLabel(v['status'])}',
             },
           ),
         );
@@ -146,7 +146,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
     if (!mounted) return;
     final done = await commandForm(
       context,
-      title: caseActionLabel(action),
+      title: caseCommandLabel(action),
       submitLabel: 'Confirmar',
       fields: fields,
       description: action == 'close'
@@ -259,7 +259,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                         Text(
                           'Registrado: ${r['created_at']} · ${r['created_by']}',
                         ),
-                        Text('Fuente: ${_sources[r['source']] ?? r['source']}'),
+                    Text('Fuente: ${_sources[r['source']] ?? 'Fuente no reconocida'}'),
                         if (r['verified_at_local'] != null)
                           Text(
                             'Validación: ${r['verified_at_local']} · ${r['verified_by_name']}\nFuente: ${_sources[r['verification_source']]}',
@@ -309,7 +309,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                                   onPressed: loadingOptions
                                       ? null
                                       : () => act(r, action),
-                                  child: Text(caseActionLabel(action)),
+                            child: Text(caseCommandLabel(action)),
                                 ),
                             ],
                           ),
@@ -327,7 +327,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                     retry: refresh,
                     builder: (items) => Column(
                       children: [
-                        for (final e in items)
+                        for (final e in items.take(recordPageSize))
                           Panel(
                             child: RecordTile(
                               icon: Icons.history,
@@ -347,7 +347,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                               onPressed: offset == 0
                                   ? null
                                   : () => setState(() {
-                                      offset -= 30;
+                                      offset -= recordPageSize;
                                       events = widget.service.history(
                                         widget.id,
                                         offset,
@@ -356,10 +356,10 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                               child: const Text('Anterior'),
                             ),
                             OutlinedButton(
-                              onPressed: items.length < 30
+                              onPressed: items.length <= recordPageSize
                                   ? null
                                   : () => setState(() {
-                                      offset += 30;
+                                      offset += recordPageSize;
                                       events = widget.service.history(
                                         widget.id,
                                         offset,

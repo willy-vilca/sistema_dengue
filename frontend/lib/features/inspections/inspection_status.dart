@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/record_labels.dart';
 
 const visitStates = <String, String>{
   'scheduled': 'Programada',
@@ -21,22 +22,9 @@ const responsibilityLabels = {
   'household': 'Hogar vinculado',
   'worker': 'Trabajador asignado',
 };
-String visitLabel(dynamic value) => visitStates[value] ?? '$value';
-String taskLabel(dynamic value) => taskStates[value] ?? '$value';
-String actionLabel(dynamic value) =>
-    const {
-      'assigned': 'Asignación inicial',
-      'reassigned': 'Reasignación',
-      'started': 'Inicio de visita',
-      'point_observed': 'Resultado por punto',
-      'finished': 'Resultado de visita',
-      'task_created': 'Hallazgo y seguimiento',
-      'task_done': 'Corrección registrada',
-      'task_verified': 'Corrección verificada',
-      'task_reopened': 'Seguimiento reabierto',
-      'task_reassigned': 'Reasignación de seguimiento',
-    }[value] ??
-    '$value';
+String visitLabel(dynamic value) => visitStates[value] ?? 'Estado no reconocido';
+String taskLabel(dynamic value) => taskStates[value] ?? 'Estado no reconocido';
+String actionLabel(dynamic value) => inspectionActionLabel(value);
 IconData visitIcon(dynamic value) => switch (value) {
   'completed' => Icons.task_alt,
   'in_progress' => Icons.play_circle_outline,

@@ -177,15 +177,23 @@ class _HomePreventionPageState extends State<HomePreventionPage> {
                           const Text(
                             'No hay tipos de puntos vigentes; solicita la configuración del catálogo.',
                           ),
-                        for (final alert in v.summary['alerts'] as List)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(
-                              Icons.notifications_active_outlined,
-                              color: teal,
-                            ),
-                            title: Text('$alert'),
+                        RecordPages<dynamic>(
+                          items: v.summary['alerts'] as List,
+                          builder: (context, page, start) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final alert in page)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const Icon(
+                                    Icons.notifications_active_outlined,
+                                    color: teal,
+                                  ),
+                                  title: Text('$alert'),
+                                ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
@@ -212,7 +220,7 @@ class _HomePreventionPageState extends State<HomePreventionPage> {
                         const EmptyBox(
                           'No hay puntos en esta vista. Un inventario vacío no significa que la vivienda haya sido evaluada.',
                         ),
-                      for (final p in v.points)
+                      for (final p in v.points.take(recordPageSize))
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Card(
@@ -400,35 +408,6 @@ class PreventionSummary extends StatelessWidget {
   );
 }
 
-class Pagination extends StatelessWidget {
-  const Pagination({
-    super.key,
-    required this.offset,
-    required this.count,
-    required this.change,
-  });
-  final int offset, count;
-  final ValueChanged<int> change;
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      IconButton(
-        tooltip: 'Página anterior',
-        onPressed: offset == 0 ? null : () => change(offset - 30),
-        icon: const Icon(Icons.chevron_left),
-      ),
-      Expanded(
-        child: Text('Página ${offset ~/ 30 + 1}', textAlign: TextAlign.center),
-      ),
-      IconButton(
-        tooltip: 'Página siguiente',
-        onPressed: count < 30 ? null : () => change(offset + 30),
-        icon: const Icon(Icons.chevron_right),
-      ),
-    ],
-  );
-}
-
 class PointHistory extends StatefulWidget {
   const PointHistory({
     super.key,
@@ -503,7 +482,7 @@ class _PointHistoryState extends State<PointHistory> {
             '${widget.point['name']}',
             'Cambios declarados y evidencias asociadas.',
           ),
-          for (final e in events)
+          for (final e in events.take(recordPageSize))
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -568,7 +547,7 @@ class _ReviewHistoryState extends State<ReviewHistory> {
         children: [
           if (reviews.isEmpty)
             const EmptyBox('Todavía no hay revisiones declaradas.'),
-          for (final r in reviews)
+          for (final r in reviews.take(recordPageSize))
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -583,8 +562,16 @@ class _ReviewHistoryState extends State<ReviewHistory> {
                         ? 'Sin puntos identificados'
                         : '${r['counts']['protected']} protegido(s) · ${r['counts']['risk']} en riesgo · ${r['counts']['pending']} pendiente(s)',
                   ),
-                  for (final s in jsonList(r['spaces']))
-                    Text('• ${s['name']} · Piso ${s['floor']}'),
+                  RecordPages<Json>(
+                    items: jsonList(r['spaces']),
+                    builder: (context, page, start) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final s in page)
+                          Text('• ${s['name']} · Piso ${s['floor']}'),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -119,6 +119,14 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
 
   Future<void> save() async {
     if (busy || !form.currentState!.validate()) return;
+    for (var i = 0; i < rounds.length; i++) {
+      final r = rounds[i];
+      if (r.name.text.trim().length < 2 || r.date.text.length != 10 ||
+          DateTime.tryParse(r.date.text) == null) {
+        setState(() => error = 'Completa el nombre y la fecha de la ronda ${i + 1}.');
+        return;
+      }
+    }
     if (selected.isEmpty) {
       setState(() => error = 'Selecciona al menos un sector.');
       return;
@@ -232,12 +240,12 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                           retry: () => setState(() {
                             sectors = widget.service.api.list('/sectors');
                           }),
-                          builder: (items) => Wrap(
+                          builder: (items) => RecordPages<Json>(
+                            items: items.where((s) => s['active'] == true),
+                            builder: (context, page, _) => Wrap(
                             spacing: 8,
                             children: [
-                              for (final s in items.where(
-                                (s) => s['active'] == true,
-                              ))
+                              for (final s in page)
                                 FilterChip(
                                   label: Text('${s['name']}'),
                                   selected: selected.contains(s['id']),
@@ -252,6 +260,7 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                                         }),
                                 ),
                             ],
+                            ),
                           ),
                         ),
                       ],
@@ -268,46 +277,54 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                         const Text(
                           'Registra las fechas en orden cronológico, dentro del período de la campaña.',
                         ),
-                        for (var index = 0; index < rounds.length; index++) ...[
-                          const Divider(),
-                          Row(
+                        RecordPages<_RoundDraft>(
+                          items: rounds,
+                          builder: (context, page, start) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  'Ronda ${index + 1}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
+                              for (var index = start; index < start + page.length; index++) ...[
+                                const Divider(),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Ronda ${index + 1}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
+                                      ),
+                                    ),
+                                    if (rounds.length > 1 &&
+                                            widget.existing?['coverage']?['total'] ==
+                                                0 ||
+                                        rounds.length > 1 && widget.existing == null)
+                                      IconButton(
+                                        tooltip: 'Quitar ronda',
+                                        onPressed: busy
+                                            ? null
+                                            : () => setState(() {
+                                                rounds.removeAt(index).dispose();
+                                              }),
+                                        icon: const Icon(Icons.delete_outline),
+                                      ),
+                                  ],
                                 ),
-                              ),
-                              if (rounds.length > 1 &&
-                                      widget.existing?['coverage']?['total'] ==
-                                          0 ||
-                                  rounds.length > 1 && widget.existing == null)
-                                IconButton(
-                                  tooltip: 'Quitar ronda',
-                                  onPressed: busy
-                                      ? null
-                                      : () => setState(() {
-                                          rounds.removeAt(index).dispose();
-                                        }),
-                                  icon: const Icon(Icons.delete_outline),
+                                field(
+                                  rounds[index].name,
+                                  'Nombre de jornada',
+                                  required: true,
+                                  max: 100,
                                 ),
+                                field(
+                                  rounds[index].date,
+                                  'Fecha de ronda',
+                                  required: true,
+                                  date: true,
+                                ),
+                              ],
                             ],
                           ),
-                          field(
-                            rounds[index].name,
-                            'Nombre de jornada',
-                            required: true,
-                            max: 100,
-                          ),
-                          field(
-                            rounds[index].date,
-                            'Fecha de ronda',
-                            required: true,
-                            date: true,
-                          ),
-                        ],
+                        ),
                         if (rounds.length < 20 &&
                             (widget.existing == null ||
                                 widget.existing?['coverage']?['total'] == 0))

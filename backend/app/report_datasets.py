@@ -62,7 +62,42 @@ LABELS = {
 
 
 def label(value):
-    return LABELS.get(value, value or "")
+    return LABELS.get(value, "Estado no reconocido" if value else "")
+
+
+# Identical vocabulary to the application's domain-specific status filters.
+def report_state_label(kind, value):
+    if not value or value == "Todos":
+        return "Todos"
+    variants = {
+        "points": {"pending": "Pendiente de evaluar"},
+        "inspections": {
+            "completed": "Realizada",
+            "in_progress": "En curso",
+            "closed": "Vivienda cerrada",
+            "denied": "Ingreso no autorizado",
+        },
+        "followups": {"done": "Realizado", "verified": "Verificado", "reopened": "Reabierto"},
+        "campaigns": {
+            "partial": "Visita sin completar",
+            "closed": "Vivienda cerrada",
+            "denied": "Ingreso no autorizado",
+            "removed": "Retirada del padrón",
+            "outside": "Fuera de campaña",
+        },
+        "cases": {
+            "reported": "Reportado · pendiente de revisión",
+            "partial": "Verificado parcialmente",
+            "verified": "Verificado totalmente",
+        },
+        "prevention": {
+            "pending": "Revisión pendiente",
+            "protected": "Protección declarada vigente",
+            "risk": "Riesgo declarado",
+            "no_points": "Sin puntos identificados",
+        },
+    }
+    return variants.get(kind, {}).get(value, label(value))
 
 
 @dataclass
@@ -193,7 +228,10 @@ def case_dataset(db, f, offset, limit):
         .order_by(Sector.name, Sector.id, base.c.source, base.c.status)
     )
     results, count = page(db, stmt, offset, limit)
-    rows = [[s, label(src), label(st), h, q, v, q - v] for s, src, st, h, q, v in results]
+    rows = [
+        [s, label(src), report_state_label("cases", st), h, q, v, q - v]
+        for s, src, st, h, q, v in results
+    ]
     return Dataset(
         "Casos de dengue",
         "Fecha de diagnóstico; no descartados. Viviendas distintas en total (no sumar grupos). Reportes declarados, no cifras oficiales.",
@@ -426,7 +464,7 @@ def report(db, user, kind, f, offset=0, limit=30):
                 s,
                 label(p.status),
                 p.floors,
-                label(states[p.id]["status"]),
+                report_state_label("prevention", states[p.id]["status"]),
                 states[p.id]["active"],
                 states[p.id]["risk"],
                 states[p.id]["protected"],
@@ -481,7 +519,16 @@ def report(db, user, kind, f, offset=0, limit=30):
             db, stmt.order_by(Sector.name, Property.code, WaterPoint.id), offset, limit
         )
         rows = [
-            [code, sector, space, typ, p.name, label(p.status), actor, f.local(p.updated_at)]
+            [
+                code,
+                sector,
+                space,
+                typ,
+                p.name,
+                report_state_label("points", p.status),
+                actor,
+                f.local(p.updated_at),
+            ]
             for p, code, sector, space, typ, actor in results
         ]
         return Dataset(
@@ -516,7 +563,7 @@ def report(db, user, kind, f, offset=0, limit=30):
                 code,
                 sector,
                 str(v.schedule_date),
-                label(v.status),
+                report_state_label("inspections", v.status),
                 worker,
                 actors.get(v.finished_by, ""),
                 f.local(v.finished_at),
@@ -554,7 +601,7 @@ def report(db, user, kind, f, offset=0, limit=30):
                 sector,
                 worker,
                 str(v.due_date),
-                label(v.status),
+                report_state_label("followups", v.status),
                 label(v.responsibility),
                 "Sí" if v.due_date < f.today and v.status != "verified" else "No",
             ]
@@ -604,7 +651,7 @@ def report(db, user, kind, f, offset=0, limit=30):
             str(r.schedule_date),
             code,
             sector,
-            label(t.status),
+            report_state_label("campaigns", t.status),
             ", ".join(assignments[t.id]),
             actors.get(t.executor_id, ""),
             f.local(t.executed_at),

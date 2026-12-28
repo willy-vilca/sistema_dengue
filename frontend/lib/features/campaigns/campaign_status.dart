@@ -18,9 +18,9 @@ const interventionStates = {
   'outside': 'Fuera de campaña',
   'removed': 'Retirada del padrón',
 };
-String campaignLabel(dynamic value) => campaignStates[value] ?? '$value';
+String campaignLabel(dynamic value) => campaignStates[value] ?? 'Estado no reconocido';
 String interventionLabel(dynamic value) =>
-    interventionStates[value] ?? '$value';
+    interventionStates[value] ?? 'Estado no reconocido';
 
 IconData interventionIcon(dynamic value) => switch (value) {
   'performed' => Icons.check_circle,

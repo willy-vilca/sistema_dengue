@@ -262,15 +262,23 @@ class _CasesPageState extends State<CasesPage> {
               const SizedBox(height: 8),
               if (rows.isEmpty)
                 const EmptyBox('No hay sectores autorizados para consultar.'),
-              for (final row in rows)
-                Panel(
-                  child: RecordTile(
-                    icon: Icons.bar_chart,
-                    title: row['name'] as String,
-                    subtitle: caseSummaryText(row),
-                    actions: const [],
-                  ),
+              RecordPages<Json>(
+                items: rows,
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final row in page)
+                      Panel(
+                        child: RecordTile(
+                          icon: Icons.bar_chart,
+                          title: row['name'] as String,
+                          subtitle: caseSummaryText(row),
+                          actions: const [],
+                        ),
+                      ),
+                  ],
                 ),
+              ),
               const SizedBox(height: 8),
               const Text(
                 'Aviso comunitario: la ausencia de cifras publicadas no significa ausencia de dengue.',
@@ -307,7 +315,7 @@ class _CasesPageState extends State<CasesPage> {
             children: [
               if (items.isEmpty)
                 const EmptyBox('No hay reportes con estos filtros.'),
-              for (final r in items)
+              for (final r in items.take(recordPageSize))
                 Panel(
                   child: RecordTile(
                     icon: Icons.fact_check_outlined,
@@ -330,16 +338,16 @@ class _CasesPageState extends State<CasesPage> {
                     onPressed: offset == 0
                         ? null
                         : () {
-                            offset -= 30;
+                            offset -= recordPageSize;
                             refresh();
                           },
                     child: const Text('Anterior'),
                   ),
                   OutlinedButton(
-                    onPressed: items.length < 30
+                    onPressed: items.length <= recordPageSize
                         ? null
                         : () {
-                            offset += 30;
+                            offset += recordPageSize;
                             refresh();
                           },
                     child: const Text('Siguiente'),

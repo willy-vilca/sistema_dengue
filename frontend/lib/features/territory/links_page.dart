@@ -18,7 +18,7 @@ class _LinksPageState extends State<LinksPage> {
   late Future<List<Json>> future = load();
   Future<List<Json>> load() => widget.api.list(
     '/household-links',
-    query: {'status': ?status, 'offset': '$offset', 'limit': '30'},
+    query: {'status': ?status, 'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   void refresh() => setState(() {
     future = load();
@@ -118,7 +118,7 @@ class _LinksPageState extends State<LinksPage> {
           children: [
             if (items.isEmpty)
               const EmptyBox('No hay solicitudes en este estado.'),
-            for (final link in items)
+            for (final link in items.take(recordPageSize))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
@@ -158,23 +158,23 @@ class _LinksPageState extends State<LinksPage> {
                   onPressed: offset == 0
                       ? null
                       : () {
-                          offset -= 30;
+                          offset -= recordPageSize;
                           refresh();
                         },
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Expanded(
                   child: Text(
-                    'Página ${offset ~/ 30 + 1}',
+                    'Página ${offset ~/ recordPageSize + 1}',
                     textAlign: TextAlign.center,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Siguiente',
-                  onPressed: items.length < 30
+                  onPressed: items.length <= recordPageSize
                       ? null
                       : () {
-                          offset += 30;
+                          offset += recordPageSize;
                           refresh();
                         },
                   icon: const Icon(Icons.chevron_right),

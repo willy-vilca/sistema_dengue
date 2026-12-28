@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'theme.dart';
 
+export 'pagination.dart';
+
 void notifyUser(BuildContext context, String message) {
   if (context.mounted) {
     ScaffoldMessenger.of(context)

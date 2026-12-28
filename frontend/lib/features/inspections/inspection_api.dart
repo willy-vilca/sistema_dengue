@@ -25,7 +25,7 @@ class InspectionApi {
       if (to != null && to.isNotEmpty) 'date_to': to,
       if (search != null && search.isNotEmpty) 'search': search,
       'offset': '$offset',
-      'limit': '30',
+      'limit': '$recordFetchSize',
     },
   );
   Future<List<Json>> tasks({
@@ -38,15 +38,21 @@ class InspectionApi {
       'property_id': ?property,
       if (status != null && status.isNotEmpty) 'status': status,
       'offset': '$offset',
-      'limit': '30',
+      'limit': '$recordFetchSize',
     },
+  );
+  Future<List<Json>> visitOptions(String property) => api.lookup(
+    '/inspections', query: {'property_id': property},
+  );
+  Future<List<Json>> taskOptions(String property) => api.lookup(
+    '/followups', query: {'property_id': property},
   );
   Future<Json> visit(String id) => api.get('/inspections/$id');
   Future<Json> task(String id) => api.get('/followups/$id');
   Future<List<Json>> workers(String property) =>
       api.list('/inspections/workers', query: {'property_id': property});
   Future<List<Json>> allWorkers() =>
-      api.list('/admin/users', query: {'role': 'worker', 'limit': '100'});
+      api.lookup('/admin/users', query: {'role': 'worker'});
   Future<List<Json>> sectors() => api.list('/sectors');
   Future<void> create(Json body) async =>
       api.request('POST', '/inspections', body: body);
@@ -64,7 +70,7 @@ class InspectionApi {
   }) async => api.request(method, '/followups/$id/$action', body: body);
   Future<List<Json>> history(String id, bool task, int offset) => api.list(
     '${task ? '/followups' : '/inspections'}/$id/history',
-    query: {'offset': '$offset', 'limit': '30'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<Json> evidence(String id) => api.get('/inspection-evidence/$id');
 }

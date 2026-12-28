@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../../core/pagination.dart';
 import '../prevention/prevention_status.dart';
 import '../inspections/inspection_status.dart';
 import '../campaigns/campaign_status.dart';
@@ -144,19 +145,27 @@ class _TerritoryMapState extends State<TerritoryMap> {
             child: ListView(
               shrinkWrap: true,
               children: [
-                for (final item in group)
-                  ListTile(
-                    leading: const Icon(Icons.home_outlined),
-                    title: Text(
-                      item['code']?.toString() ?? 'Ubicación compartida',
-                    ),
-                    onTap: item['id'] == null
-                        ? null
-                        : () {
-                            Navigator.pop(context);
-                            widget.onOpen?.call(item['id'] as String);
-                          },
+                RecordPages<Json>(
+                  items: group,
+                  builder: (context, page, start) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final item in page)
+                        ListTile(
+                          leading: const Icon(Icons.home_outlined),
+                          title: Text(
+                            item['code']?.toString() ?? 'Ubicación compartida',
+                          ),
+                          onTap: item['id'] == null
+                              ? null
+                              : () {
+                                  Navigator.pop(context);
+                                  widget.onOpen?.call(item['id'] as String);
+                                },
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),

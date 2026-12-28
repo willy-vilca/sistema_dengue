@@ -11,25 +11,27 @@ class PreventionApi {
 
   Future<List<Json>> alerts(int offset) => api.list(
     '/prevention/alerts',
-    query: {'offset': '$offset', 'limit': '30'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<Json> detail(String id) => api.get(home(id));
   Future<Json> summary(String id) => api.get('${home(id)}/prevention');
-  Future<List<Json>> categories() => api.list(
-    '/catalogs',
-    query: {'category': 'water_point_type', 'limit': '200'},
+  Future<List<Json>> categories() => api.lookup(
+    '/catalogs', query: {'category': 'water_point_type'},
+  );
+  Future<List<Json>> pointOptions(String id) => api.lookup(
+    '${home(id)}/points', query: {'include_eliminated': 'false'},
   );
   Future<List<Json>> points(String id, int offset, bool historical) => api.list(
     '${home(id)}/points',
     query: {
       'offset': '$offset',
-      'limit': '30',
+      'limit': '$recordFetchSize',
       'include_eliminated': '$historical',
     },
   );
   Future<List<Json>> reviews(String id, int offset) => api.list(
     '${home(id)}/reviews',
-    query: {'offset': '$offset', 'limit': '30'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<void> savePoint(String id, Json body, {String? pointId}) async {
     await api.request(
@@ -45,7 +47,7 @@ class PreventionApi {
 
   Future<List<Json>> history(String id, String pointId, int offset) => api.list(
     '${home(id)}/points/$pointId/history',
-    query: {'offset': '$offset', 'limit': '30'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<Json> photo(String id, String pointId, String revisionId) =>
       api.get('${home(id)}/points/$pointId/history/$revisionId/photo');

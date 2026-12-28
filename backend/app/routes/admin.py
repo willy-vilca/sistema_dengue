@@ -57,6 +57,7 @@ def users(
     db: Db,
     search: str = Query("", max_length=120),
     role: Role | None = None,
+    active: bool | None = None,
     offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=100),
 ):
@@ -70,6 +71,8 @@ def users(
         )
     if role:
         stmt = stmt.where(User.role == role)
+    if active is not None:
+        stmt = stmt.where(User.active.is_(active))
     return list(db.scalars(stmt.order_by(User.name, User.id).offset(offset).limit(limit)))
 
 

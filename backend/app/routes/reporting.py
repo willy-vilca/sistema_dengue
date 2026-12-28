@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from ..audit import record
 from ..errors import fail
 from ..models import uid, utcnow
-from ..report_datasets import dashboard, report
+from ..report_datasets import dashboard, report, report_state_label
 from ..report_documents import pdf, xlsx
 from ..report_filters import Filters, options, report_filters
 from ..security import Admin, Db
@@ -64,11 +64,19 @@ def export(kind: Kind, auth: Admin, db: Db, filters: ReportFilter, format: Liter
     f = filters.validate(db)
     check_kind(kind, f)
     result = report(db, auth.user, kind, f, 0, None)
+    metadata = f.metadata()
     info = {
         "Institución": institution(db).name,
         "Generado": f.local(utcnow()),
         "Responsable": auth.user.name,
-        **f.metadata(),
+        "Sector": metadata["sector"],
+        "Trabajador": metadata["worker"],
+        "Desde": metadata["date_from"],
+        "Hasta": metadata["date_to"],
+        "Estado": report_state_label(kind, metadata["status"]),
+        "Campaña": metadata["campaign"],
+        "Ronda": metadata["round"],
+        "Zona horaria": metadata["timezone"],
     }
     content = pdf(result, info) if format == "pdf" else xlsx(result, info)
     # Audit only a generic export event for cases; never record health counts or filters.

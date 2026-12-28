@@ -4,7 +4,7 @@ Antes de iniciar **cada fase**, leer íntegramente el documento
 `Dengue360_Alcance_y_Plan_de_Desarrollo.docx` y
 `PROMPT MAESTRO — DESARROLLO PROFESONIAL DEL SOFTWARE.txt` (localizar por nombre si cambia la codificación del guion).
 El Word es la línea base; el prompt maestro regula la calidad. Revisar también
-`docs/fases/` y el estado de Git. No comenzar fases dependientes con bloqueos graves.
+`docs/fases/` (incluido el anexo `mejoras-previas-fase-08.md`) y el estado de Git. No comenzar fases dependientes con bloqueos graves.
 
 ## Ciclo de trabajo obligatorio
 1. Identificar RF/RNF, criterios de aceptación, dependencias y escenarios de prueba.

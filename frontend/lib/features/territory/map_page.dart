@@ -347,31 +347,39 @@ class _MapPageState extends State<MapPage> {
                         'Período: ${result['period_from']} – ${result['period_to']}. $caseNotice',
                       ),
                     ),
-                  for (final s in sectors)
-                    Panel(
-                      child: RecordTile(
-                        icon: Icons.map_outlined,
-                        title: s['name'] as String,
-                        subtitle: layer == 'cases'
-                            ? caseSummaryText(s)
-                            : '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
-                                  '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
-                                  'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              sector = s['id'] as String;
-                              focus = centerOf(
-                                polygonPoints(s['boundary']),
-                                config.center,
-                              );
-                              refresh();
-                            },
-                            child: const Text('Centrar sector'),
+                  RecordPages<Json>(
+                    items: sectors,
+                    builder: (context, page, start) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final s in page)
+                          Panel(
+                            child: RecordTile(
+                              icon: Icons.map_outlined,
+                              title: s['name'] as String,
+                              subtitle: layer == 'cases'
+                                  ? caseSummaryText(s)
+                                  : '${s['registered']} inmueble(s) registrado(s) · ${s['evaluated']} con revisión vigente completa\n'
+                                        '${s['active'] ?? 0} punto(s) activo(s) · ${s['protected'] ?? 0} protegido(s) declarados · ${s['risk'] ?? 0} en riesgo · ${s['pending'] ?? 0} pendiente(s)\n'
+                                        'Cobertura: ${percentLabel(s['coverage_percent'])} · Protección vigente: ${percentLabel(s['protection_percent'])}\nEl padrón no representa todas las viviendas reales ni acredita ausencia de riesgo.',
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    sector = s['id'] as String;
+                                    focus = centerOf(
+                                      polygonPoints(s['boundary']),
+                                      config.center,
+                                    );
+                                    refresh();
+                                  },
+                                  child: const Text('Centrar sector'),
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
+                  ),
                   if (!citizen && pins.isNotEmpty)
                     Panel(
                       child: Column(
@@ -381,27 +389,31 @@ class _MapPageState extends State<MapPage> {
                             'Inmuebles visibles',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          for (final p in pins.take(12))
-                            if (p['id'] != null)
-                              ListTile(
-                                leading: Icon(
-                                  layer == 'inspections'
-                                      ? visitIcon(p['inspection_status'])
-                                      : Icons.home_outlined,
-                                ),
-                                title: Text(p['code'] as String),
-                                subtitle: layer == 'inspections'
-                                    ? Text(visitLabel(p['inspection_status']))
-                                    : layer == 'cases'
-                                    ? Text('${p['reported']} reportados')
-                                    : null,
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => openMarker(p['id'] as String),
-                              ),
-                          if (pins.length > 12)
-                            const Text(
-                              'Consulta todos los registros en el padrón de inmuebles.',
+                          RecordPages<Json>(
+                            items: pins.where((p) => p['id'] != null),
+                            builder: (context, page, start) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final p in page)
+                                  if (p['id'] != null)
+                                    ListTile(
+                                      leading: Icon(
+                                        layer == 'inspections'
+                                            ? visitIcon(p['inspection_status'])
+                                            : Icons.home_outlined,
+                                      ),
+                                      title: Text(p['code'] as String),
+                                      subtitle: layer == 'inspections'
+                                          ? Text(visitLabel(p['inspection_status']))
+                                          : layer == 'cases'
+                                          ? Text('${p['reported']} reportados')
+                                          : null,
+                                      trailing: const Icon(Icons.chevron_right),
+                                      onTap: () => openMarker(p['id'] as String),
+                                    ),
+                              ],
                             ),
+                          ),
                         ],
                       ),
                     ),

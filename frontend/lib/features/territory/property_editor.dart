@@ -433,25 +433,33 @@ class _PropertyEditorState extends State<PropertyEditor> {
                           const Text(
                             'Personaliza las áreas que podrás revisar más adelante.',
                           ),
-                          for (var i = 0; i < spaces.length; i++)
-                            RecordTile(
-                              icon: Icons.meeting_room_outlined,
-                              title: spaces[i]['name'] as String,
-                              subtitle: 'Piso ${spaces[i]['floor']}',
-                              actions: [
-                                IconButton(
-                                  tooltip: 'Editar espacio',
-                                  onPressed: () => editSpace(data, i),
-                                  icon: const Icon(Icons.edit_outlined),
-                                ),
-                                IconButton(
-                                  tooltip: 'Retirar espacio',
-                                  onPressed: () =>
-                                      setState(() => spaces.removeAt(i)),
-                                  icon: const Icon(Icons.delete_outline),
-                                ),
+                          RecordPages<Json>(
+                            items: spaces,
+                            builder: (context, page, start) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var i = start; i < start + page.length; i++)
+                                  RecordTile(
+                                    icon: Icons.meeting_room_outlined,
+                                    title: spaces[i]['name'] as String,
+                                    subtitle: 'Piso ${spaces[i]['floor']}',
+                                    actions: [
+                                      IconButton(
+                                        tooltip: 'Editar espacio',
+                                        onPressed: () => editSpace(data, i),
+                                        icon: const Icon(Icons.edit_outlined),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Retirar espacio',
+                                        onPressed: () =>
+                                            setState(() => spaces.removeAt(i)),
+                                        icon: const Icon(Icons.delete_outline),
+                                      ),
+                                    ],
+                                  ),
                               ],
                             ),
+                          ),
                           OutlinedButton.icon(
                             onPressed: () => editSpace(data, null),
                             icon: const Icon(Icons.add),

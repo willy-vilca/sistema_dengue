@@ -1,30 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/components.dart';
+import '../core/record_labels.dart';
 import 'reporting/report_filters.dart' show DateFilter;
-
-const actionLabels = {
-  'user.created': 'Cuenta creada',
-  'user.updated': 'Cuenta modificada',
-  'user.profile_changed': 'Perfil modificado',
-  'auth.login': 'Inicio de sesión',
-  'auth.logout': 'Cierre de sesión',
-  'auth.password_changed': 'Contraseña cambiada',
-  'auth.password_reset': 'Contraseña restablecida',
-  'auth.sessions_revoked': 'Sesiones revocadas',
-  'worker.sectors_assigned': 'Asignación de sectores',
-  'sector.created': 'Territorio creado',
-  'sector.updated': 'Territorio modificado',
-  'institution.updated': 'Configuración modificada',
-  'institution.logo_updated': 'Logotipo actualizado',
-  'institution.logo_removed': 'Logotipo retirado',
-  'catalog.created': 'Elemento de catálogo creado',
-  'catalog.updated': 'Elemento de catálogo modificado',
-  'report.exported': 'Reporte exportado',
-};
 
 class AuditPage extends StatefulWidget {
   const AuditPage({super.key, required this.api});
@@ -35,18 +14,15 @@ class AuditPage extends StatefulWidget {
 
 class _AuditPageState extends State<AuditPage> {
   String action = '';
-  final actionInput = TextEditingController();
   final actorInput = TextEditingController();
-  final entityInput = TextEditingController();
   final idInput = TextEditingController();
+  String actionInput = '', entityInput = '';
   String actor = '', entity = '', entityId = '';
   String? from, to, appliedFrom, appliedTo;
 
   @override
   void dispose() {
-    actionInput.dispose();
     actorInput.dispose();
-    entityInput.dispose();
     idInput.dispose();
     super.dispose();
   }
@@ -56,9 +32,9 @@ class _AuditPageState extends State<AuditPage> {
       notifyUser(context, 'La fecha inicial debe ser anterior a la final.');
       return;
     }
-    action = actionInput.text.trim();
+    action = actionInput;
     actor = actorInput.text.trim();
-    entity = entityInput.text.trim();
+    entity = entityInput;
     entityId = idInput.text.trim();
     appliedFrom = from;
     appliedTo = to;
@@ -77,7 +53,7 @@ class _AuditPageState extends State<AuditPage> {
   Future<List<Json>> load() => widget.api.list(
     '/admin/audit',
     query: {
-      'limit': '30',
+      'limit': '$recordFetchSize',
       'offset': '$offset',
       if (action.isNotEmpty) 'action': action,
       if (actor.isNotEmpty) 'actor': actor,
@@ -108,7 +84,7 @@ class _AuditPageState extends State<AuditPage> {
   void detail(Json e) => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(actionLabels[e['action']] ?? e['action'] as String),
+      title: Text(auditActionLabel(e['action'])),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -121,7 +97,7 @@ class _AuditPageState extends State<AuditPage> {
               Text('ID del actor: ${e['actor_id'] ?? 'Sistema'}'),
               Text('Fuente: ${e['source'] ?? 'Cuenta autenticada'}'),
               Text('Rol: ${roleLabel(e['actor_role'] as String)}'),
-              Text('Entidad: ${e['entity']} · ${e['entity_id']}'),
+              Text('Entidad: ${auditEntityLabel(e['entity'])} · ${e['entity_id']}'),
               if (e['reason'] != null) Text('Motivo: ${e['reason']}'),
               if (e['before'] != null) ...[
                 const SizedBox(height: 12),
@@ -130,7 +106,7 @@ class _AuditPageState extends State<AuditPage> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 SelectableText(
-                  const JsonEncoder.withIndent('  ').convert(e['before']),
+                  auditSnapshotText(e['before'], e['action']),
                 ),
               ],
               if (e['after'] != null) ...[
@@ -140,7 +116,7 @@ class _AuditPageState extends State<AuditPage> {
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 SelectableText(
-                  const JsonEncoder.withIndent('  ').convert(e['after']),
+                  auditSnapshotText(e['after'], e['action']),
                 ),
               ],
             ],
@@ -172,33 +148,23 @@ class _AuditPageState extends State<AuditPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              controller: actionInput,
+            DropdownButtonFormField<String>(
+              key: ValueKey('audit-action-$actionInput'),
+              initialValue: actionInput,
+              isExpanded: true,
+              menuMaxHeight: 350,
               decoration: const InputDecoration(
-                labelText: 'Código de acción (opcional)',
-                hintText: 'report.exported, user.updated',
+                labelText: 'Tipo de acción',
               ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final entry in actionLabels.entries.take(5))
-                  ActionChip(
-                    label: Text(entry.value),
-                    onPressed: () {
-                      actionInput.text = entry.key;
-                      apply();
-                    },
+              items: [
+                const DropdownMenuItem(value: '', child: Text('Todas las acciones')),
+                for (final entry in auditActions.entries)
+                  DropdownMenuItem(
+                    value: entry.key,
+                    child: Text(entry.value, overflow: TextOverflow.ellipsis),
                   ),
-                ActionChip(
-                  label: const Text('Exportaciones'),
-                  onPressed: () {
-                    actionInput.text = 'report.exported';
-                    apply();
-                  },
-                ),
               ],
+              onChanged: (value) => setState(() => actionInput = value ?? ''),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -208,12 +174,19 @@ class _AuditPageState extends State<AuditPage> {
               ),
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: entityInput,
+            DropdownButtonFormField<String>(
+              key: ValueKey('audit-entity-$entityInput'),
+              initialValue: entityInput,
+              isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Entidad (tipo)',
-                hintText: 'user, property, export',
+                labelText: 'Tipo de registro',
               ),
+              items: [
+                const DropdownMenuItem(value: '', child: Text('Todos los registros')),
+                for (final entry in auditEntities.entries)
+                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+              ],
+              onChanged: (value) => setState(() => entityInput = value ?? ''),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -241,11 +214,10 @@ class _AuditPageState extends State<AuditPage> {
                 ),
                 TextButton(
                   onPressed: () {
-                    actionInput.clear();
                     actorInput.clear();
-                    entityInput.clear();
                     idInput.clear();
                     setState(() {
+                      actionInput = entityInput = '';
                       from = to = null;
                     });
                     apply();
@@ -267,7 +239,7 @@ class _AuditPageState extends State<AuditPage> {
         builder: (items) => Column(
           children: [
             if (items.isEmpty) const EmptyBox('No se encontraron eventos.'),
-            for (final e in items)
+            for (final e in items.take(recordPageSize))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
@@ -275,7 +247,7 @@ class _AuditPageState extends State<AuditPage> {
                   child: ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.history)),
                     title: Text(
-                      actionLabels[e['action']] ?? e['action'] as String,
+                      auditActionLabel(e['action']),
                     ),
                     subtitle: Text(
                       '${eventTimestamp(e)} · ${e['actor_name'] ?? roleLabel(e['actor_role'] as String)}',
@@ -293,18 +265,18 @@ class _AuditPageState extends State<AuditPage> {
                   icon: const Icon(Icons.chevron_left),
                   onPressed: offset > 0
                       ? () {
-                          offset -= 30;
+                          offset -= recordPageSize;
                           refresh();
                         }
                       : null,
                 ),
-                Text('Página ${offset ~/ 30 + 1}'),
+                Text('Página ${offset ~/ recordPageSize + 1}'),
                 IconButton(
                   tooltip: 'Siguiente',
                   icon: const Icon(Icons.chevron_right),
-                  onPressed: items.length == 30
+                  onPressed: items.length > recordPageSize
                       ? () {
-                          offset += 30;
+                          offset += recordPageSize;
                           refresh();
                         }
                       : null,

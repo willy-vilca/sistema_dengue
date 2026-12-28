@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/api.dart';
 import '../../core/components.dart';
 import '../../core/theme.dart';
+import '../../core/record_labels.dart';
 import 'map_canvas.dart';
 import 'property_editor.dart';
 import 'territory_api.dart';
@@ -17,7 +18,7 @@ String statusLabel(dynamic value) =>
       'inactive': 'Inactivo',
       'archived': 'Archivado',
     }[value] ??
-    '$value';
+    'Estado no reconocido';
 String linkLabel(dynamic value) =>
     const {
       'pending': 'Pendiente',
@@ -25,7 +26,7 @@ String linkLabel(dynamic value) =>
       'rejected': 'Rechazado',
       'revoked': 'Revocado',
     }[value] ??
-    '$value';
+    'Estado no reconocido';
 String localDate(dynamic value) {
   final date = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
   if (date == null) return '';
@@ -170,7 +171,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
                     ? 'No hay viviendas vinculadas. Registra la tuya o solicita un vínculo desde Vínculos.'
                     : 'No se encontraron inmuebles con estos filtros.',
               ),
-            for (final p in values)
+            for (final p in values.take(recordPageSize))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
@@ -203,23 +204,23 @@ class _PropertiesPageState extends State<PropertiesPage> {
                   onPressed: offset == 0
                       ? null
                       : () {
-                          offset -= 30;
+                          offset -= recordPageSize;
                           refresh();
                         },
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Expanded(
                   child: Text(
-                    'Página ${offset ~/ 30 + 1}',
+                    'Página ${offset ~/ recordPageSize + 1}',
                     textAlign: TextAlign.center,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Página siguiente',
-                  onPressed: values.length < 30
+                  onPressed: values.length <= recordPageSize
                       ? null
                       : () {
-                          offset += 30;
+                          offset += recordPageSize;
                           refresh();
                         },
                   icon: const Icon(Icons.chevron_right),
@@ -264,14 +265,16 @@ class PropertyDetailPage extends StatefulWidget {
 
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   late Future<Json> future = widget.service.detail(widget.id);
-  late Future<List<Json>> history = widget.service.history(widget.id);
+  int historyOffset = 0;
+  late Future<List<Json>> history = widget.service.history(widget.id, historyOffset);
   late Future<MapSettings> settings = widget.service.settings();
   bool busy = false;
   bool get admin => widget.role == 'admin';
   bool get citizen => widget.role == 'citizen';
   void reload() => setState(() {
     future = widget.service.detail(widget.id);
-    history = widget.service.history(widget.id);
+    historyOffset = 0;
+    history = widget.service.history(widget.id, historyOffset);
   });
   Future<void> edit(Json p) async {
     if (await openPropertyEditor(context, widget.service, widget.role, p) ==
@@ -661,21 +664,29 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                       ),
                       if ((p['spaces'] as List).isEmpty)
                         const Text('Todavía no hay espacios registrados.'),
-                      for (final s in jsonList(p['spaces']))
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
-                            Icons.meeting_room_outlined,
-                            color: teal,
-                          ),
-                          title: Text(s['name'] as String),
-                          subtitle: Text(
-                            'Piso ${s['floor']} · ${s['type_label']}',
-                          ),
-                          trailing: s['active'] == true
-                              ? null
-                              : const Text('Archivado'),
+                      RecordPages<Json>(
+                        items: jsonList(p['spaces']),
+                        builder: (context, page, start) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final s in page)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(
+                                  Icons.meeting_room_outlined,
+                                  color: teal,
+                                ),
+                                title: Text(s['name'] as String),
+                                subtitle: Text(
+                                  'Piso ${s['floor']} · ${s['type_label']}',
+                                ),
+                                trailing: s['active'] == true
+                                    ? null
+                                    : const Text('Archivado'),
+                              ),
+                          ],
                         ),
+                      ),
                     ],
                   ),
                 ),
@@ -690,15 +701,23 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                         ),
                         if ((p['residents'] as List?)?.isEmpty ?? true)
                           const Text('Aún sin vínculos aprobados.'),
-                        for (final r in jsonList(p['residents'] ?? []))
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.person_outline),
-                            title: Text(r['name'] as String),
-                            subtitle: Text(
-                              '${r['email']}\n${r['phone'] ?? 'Sin teléfono'}',
-                            ),
+                        RecordPages<Json>(
+                          items: jsonList(p['residents'] ?? []),
+                          builder: (context, page, start) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final r in page)
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  leading: const Icon(Icons.person_outline),
+                                  title: Text(r['name'] as String),
+                                  subtitle: Text(
+                                    '${r['email']}\n${r['phone'] ?? 'Sin teléfono'}',
+                                  ),
+                                ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
@@ -713,21 +732,27 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                       AsyncPanel(
                         future: history,
                         retry: () => setState(
-                          () => history = widget.service.history(widget.id),
+                          () => history = widget.service.history(widget.id, historyOffset),
                         ),
                         builder: (events) => Column(
                           children: [
-                            for (final e in events)
+                            for (final e in events.take(recordPageSize))
                               ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.history),
-                                title: Text(actionLabel(e['action'])),
+                                title: Text(auditActionLabel(e['action'])),
                                 subtitle: Text(
                                   '${e['actor'] ?? 'Sistema'} · ${e['occurred_at_local'] ?? localDate(e['occurred_at'])}',
                                 ),
                               ),
                             if (events.isEmpty)
                               const Text('Todavía no hay eventos.'),
+                            Pagination(offset: historyOffset, count: events.length,
+                              change: (value) => setState(() {
+                                historyOffset = value;
+                                history = widget.service.history(widget.id, historyOffset);
+                              }),
+                            ),
                           ],
                         ),
                       ),
@@ -742,18 +767,3 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     ),
   );
 }
-
-String actionLabel(dynamic a) =>
-    const {
-      'property.created': 'Registro inicial',
-      'property.updated': 'Ficha actualizada',
-      'property.status': 'Cambio de estado',
-      'property.consent': 'Consentimiento modificado',
-      'property.link_requested': 'Solicitud de vínculo',
-      'property.link_decided': 'Vínculo revisado',
-      'space.created': 'Espacio registrado',
-      'space.updated': 'Espacio actualizado',
-      'space.archived': 'Espacio archivado',
-      'property.duplicate_resolved': 'Duplicado resuelto',
-    }[a] ??
-    '$a';

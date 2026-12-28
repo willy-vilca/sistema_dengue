@@ -4,22 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
-import '../prevention/home_prevention.dart' show Pagination;
+import '../../core/record_labels.dart';
 import '../inspections/inspection_forms.dart';
 import 'campaign_api.dart';
 import 'campaign_status.dart';
 
-String eventName(dynamic kind) =>
-    const {
-      'create': 'Creación de campaña',
-      'edit': 'Edición de planificación',
-      'targets': 'Ajuste del padrón',
-      'assign': 'Asignación de responsables',
-      'transition': 'Cambio de estado de campaña',
-      'result': 'Resultado de intervención',
-      'correct': 'Rectificación de resultado',
-    }[kind] ??
-    '$kind';
+String eventName(dynamic kind) => campaignActionLabel(kind);
 
 class CampaignHistoryPage extends StatefulWidget {
   const CampaignHistoryPage({
@@ -89,7 +79,7 @@ class _CampaignHistoryPageState extends State<CampaignHistoryPage> {
         padding: const EdgeInsets.all(16),
         children: [
           if (items.isEmpty) const EmptyBox('No hay eventos en esta página.'),
-          for (final e in items)
+          for (final e in items.take(recordPageSize))
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +103,7 @@ class _CampaignHistoryPageState extends State<CampaignHistoryPage> {
                     ),
                   if (e['after']?['property_ids'] is List)
                     Text(
-                      'Viviendas ajustadas: ${(e['after']['property_ids'] as List).length} · ${e['after']['mode']}',
+                      'Viviendas ajustadas: ${(e['after']['property_ids'] as List).length} · ${targetModeLabel(e['after']['mode'])}',
                     ),
                   if (e['after']?['task_ids'] is List)
                     Text(

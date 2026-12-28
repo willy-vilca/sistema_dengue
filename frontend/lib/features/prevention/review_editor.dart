@@ -78,22 +78,30 @@ class _ReviewEditorState extends State<ReviewEditor> {
                     '${checked.length} de ${widget.spaces.length} espacios revisados',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  for (final space in widget.spaces)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${space['name']}'),
-                      subtitle: Text('Piso ${space['floor']}'),
-                      value: checked.contains(space['id']),
-                      onChanged: saving
-                          ? null
-                          : (v) => setState(() {
-                              if (v == true) {
-                                checked.add(space['id'] as String);
-                              } else {
-                                checked.remove(space['id']);
-                              }
-                            }),
+                  RecordPages<Json>(
+                    items: widget.spaces,
+                    builder: (context, page, start) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final space in page)
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text('${space['name']}'),
+                            subtitle: Text('Piso ${space['floor']}'),
+                            value: checked.contains(space['id']),
+                            onChanged: saving
+                                ? null
+                                : (v) => setState(() {
+                                    if (v == true) {
+                                      checked.add(space['id'] as String);
+                                    } else {
+                                      checked.remove(space['id']);
+                                    }
+                                  }),
+                          ),
+                      ],
                     ),
+                  ),
                   if (empty)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,

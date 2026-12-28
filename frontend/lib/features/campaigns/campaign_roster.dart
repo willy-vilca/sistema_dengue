@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
-import '../prevention/home_prevention.dart' show Pagination;
 import '../territory/map_canvas.dart';
 import '../territory/property_editor.dart' show newRequestId;
 import '../territory/territory_api.dart';
@@ -172,10 +171,12 @@ class _CampaignRosterPageState extends State<CampaignRosterPage> {
                       ),
                       const SizedBox(height: 12),
                       if (mode == 'sector')
-                        Wrap(
+                        RecordPages<Json>(
+                          items: options,
+                          builder: (context, page, _) => Wrap(
                           spacing: 8,
                           children: [
-                            for (final s in options)
+                            for (final s in page)
                               FilterChip(
                                 label: Text('${s['name']}'),
                                 selected: selected.contains(s['id']),
@@ -190,6 +191,7 @@ class _CampaignRosterPageState extends State<CampaignRosterPage> {
                                       }),
                               ),
                           ],
+                          ),
                         ),
                       if (mode == 'individual') ...[
                         DropdownButtonFormField<String>(
@@ -223,7 +225,7 @@ class _CampaignRosterPageState extends State<CampaignRosterPage> {
                                 const EmptyBox(
                                   'No hay viviendas en este sector.',
                                 ),
-                              for (final h in items)
+                              for (final h in items.take(recordPageSize))
                                 CheckboxListTile(
                                   value: properties.contains(h['id']),
                                   title: Text('${h['code']}'),
@@ -568,7 +570,7 @@ class _CampaignAssignmentPageState extends State<CampaignAssignmentPage> {
                       children: [
                         if (items.isEmpty)
                           const EmptyBox('No hay trabajadores en esta página.'),
-                        for (final w in items.where((w) => w['active'] == true))
+                        for (final w in items.take(recordPageSize))
                           CheckboxListTile(
                             value: selected.contains(w['id']),
                             title: Text('${w['name']}'),

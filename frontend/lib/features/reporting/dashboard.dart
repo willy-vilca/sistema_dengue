@@ -295,7 +295,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         for (final entry in t.entries)
                           Chip(
                             label: Text(
-                              '${stateLabels[entry.key] ?? entry.key}: ${entry.value}',
+                                '${reportStateLabel('campaigns', entry.key)}: ${entry.value}',
                             ),
                           ),
                       ],
@@ -310,7 +310,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         for (final entry in v.entries)
                           Chip(
                             label: Text(
-                              '${stateLabels[entry.key] ?? entry.key}: ${entry.value}',
+                                '${reportStateLabel('inspections', entry.key)}: ${entry.value}',
                             ),
                           ),
                       ],
@@ -353,28 +353,36 @@ class _AdminDashboardState extends State<AdminDashboard> {
               ),
               if (sectors.isEmpty)
                 const EmptyBox('No hay sectores disponibles.'),
-              for (final sector in sectors)
-                Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        '${sector['name']}',
-                        style: Theme.of(context).textTheme.titleMedium,
+              RecordPages<Json>(
+                items: sectors,
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final sector in page)
+                      Panel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              '${sector['name']}',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(
+                              '${sector['registered']} viviendas activas · ${sector['evaluated']} evaluadas · ${sector['review_expired']} revisiones vencidas',
+                            ),
+                            bar('Cobertura', sector['coverage_percent']),
+                            bar('Protección vigente', sector['protection_percent']),
+                            bar(
+                              'Riesgo',
+                              sector['risk_percent'],
+                              color: const Color(0xffa04937),
+                            ),
+                          ],
+                        ),
                       ),
-                      Text(
-                        '${sector['registered']} viviendas activas · ${sector['evaluated']} evaluadas · ${sector['review_expired']} revisiones vencidas',
-                      ),
-                      bar('Cobertura', sector['coverage_percent']),
-                      bar('Protección vigente', sector['protection_percent']),
-                      bar(
-                        'Riesgo',
-                        sector['risk_percent'],
-                        color: const Color(0xffa04937),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
+              ),
               const SizedBox(height: 12),
               Text(
                 'Revisiones actualmente vencidas',
@@ -384,10 +392,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 'Distribución por fecha de vencimiento de la última revisión. No representa un inventario histórico retroactivo.',
               ),
               if (expiry.isEmpty) const EmptyBox('No hay revisiones vencidas.'),
-              for (final day in expiry)
-                Panel(
-                  child: Text('${day['date']} · ${day['homes']} viviendas'),
+              RecordPages<Json>(
+                items: expiry,
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final day in page)
+                      Panel(
+                        child: Text('${day['date']} · ${day['homes']} viviendas'),
+                      ),
+                  ],
                 ),
+              ),
               const SizedBox(height: 12),
               Text(
                 'Evolución de revisiones',
@@ -398,31 +414,39 @@ class _AdminDashboardState extends State<AdminDashboard> {
               ),
               if (trend.isEmpty)
                 const EmptyBox('No hay revisiones en el período.'),
-              for (final day in trend.reversed)
-                Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        '${day['date']} · ${day['reviews']} revisiones',
-                        style: Theme.of(context).textTheme.titleMedium,
+              RecordPages<Json>(
+                items: trend.reversed,
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final day in page)
+                      Panel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              '${day['date']} · ${day['reviews']} revisiones',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text(
+                              'Protegidos: ${day['protected']} · Riesgo: ${day['risk']} · Pendientes: ${day['pending']}',
+                            ),
+                            bar(
+                              'Cobertura sobre padrón actual',
+                              day['coverage_current_roster'],
+                            ),
+                            bar('Protección declarada', day['protection_percent']),
+                            bar(
+                              'Riesgo declarado',
+                              day['risk_percent'],
+                              color: const Color(0xffa04937),
+                            ),
+                          ],
+                        ),
                       ),
-                      Text(
-                        'Protegidos: ${day['protected']} · Riesgo: ${day['risk']} · Pendientes: ${day['pending']}',
-                      ),
-                      bar(
-                        'Cobertura sobre padrón actual',
-                        day['coverage_current_roster'],
-                      ),
-                      bar('Protección declarada', day['protection_percent']),
-                      bar(
-                        'Riesgo declarado',
-                        day['risk_percent'],
-                        color: const Color(0xffa04937),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
+              ),
             ],
           );
         },

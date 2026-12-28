@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
+import '../../core/record_labels.dart';
+import '../cases/case_api.dart' show caseLabel;
+import '../campaigns/campaign_status.dart' show interventionLabel;
+import '../inspections/inspection_status.dart' show visitLabel, taskLabel;
+import '../prevention/prevention_status.dart' show pointStates;
 
-const reportTitles = {
-  'homes': 'Viviendas',
-  'points': 'Puntos de agua',
-  'inspections': 'Inspecciones',
-  'followups': 'Correcciones y seguimientos',
-  'workers': 'Supervisión de personal',
-  'campaigns': 'Campañas y rondas',
-  'cases': 'Casos de dengue',
-};
+const reportTitles = reportLabels;
 const stateLabels = {
   'active': 'Activo',
   'inactive': 'Inactivo',
@@ -35,7 +32,25 @@ const stateLabels = {
   'not_performed': 'No realizada',
   'reported': 'Declarado',
   'reviewing': 'En revisión',
+  'draft': 'Borrador',
+  'cancelled': 'Cancelada',
+  'discarded': 'Descartado',
+  'not_evaluated': 'Sin evaluar',
+  'no_points': 'Sin puntos identificados',
+  'outside': 'Fuera de campaña',
+  'removed': 'Retirada del padrón',
 };
+String reportStateLabel(String kind, dynamic value) {
+  if (value == null || value == '' || value == 'Todos') return 'Todos';
+  return switch (kind) {
+    'inspections' => visitLabel(value),
+    'followups' => taskLabel(value),
+    'campaigns' => interventionLabel(value),
+    'cases' => caseLabel(value),
+    'points' => pointStates[value] ?? 'Estado no reconocido',
+    _ => stateLabels[value] ?? 'Estado no reconocido',
+  };
+}
 const reportStates = {
   'homes': ['active', 'inactive', 'archived'],
   'points': ['pending', 'risk', 'protected', 'eliminated'],
@@ -227,7 +242,7 @@ class _ReportFiltersState extends State<ReportFilters> {
                     field(
                       dropdown('Estado', status, [
                         for (final key in reportStates[widget.kind]!)
-                          {'id': key, 'name': stateLabels[key]},
+                          {'id': key, 'name': reportStateLabel(widget.kind, key)},
                       ], (v) => status = v),
                     ),
                   if (widget.kind == 'campaigns') ...[

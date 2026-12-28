@@ -162,18 +162,26 @@ class _CampaignMapLayerState extends State<CampaignMapLayer> {
                       ),
                       if (markers.isEmpty)
                         const EmptyBox('No hay marcadores en esta selección.'),
-                      for (final t in jsonList(result['tasks']))
-                        ListTile(
-                          leading: Icon(
-                            interventionIcon(t['status']),
-                            color: interventionColor(t['status']),
-                          ),
-                          title: Text(
-                            '${t['code']} · ${interventionLabel(t['status'])}',
-                          ),
-                          subtitle: Text('${t['address']}'),
-                          onTap: () => open(t['id'] as String),
+                      RecordPages<Json>(
+                        items: jsonList(result['tasks']),
+                        builder: (context, page, start) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final t in page)
+                              ListTile(
+                                leading: Icon(
+                                  interventionIcon(t['status']),
+                                  color: interventionColor(t['status']),
+                                ),
+                                title: Text(
+                                  '${t['code']} · ${interventionLabel(t['status'])}',
+                                ),
+                                subtitle: Text('${t['address']}'),
+                                onTap: () => open(t['id'] as String),
+                              ),
+                          ],
                         ),
+                      ),
                       Wrap(
                         spacing: 8,
                         children: [
@@ -184,7 +192,7 @@ class _CampaignMapLayerState extends State<CampaignMapLayer> {
                                     offset -= 100;
                                     load();
                                   }),
-                            child: const Text('Anterior'),
+                            child: const Text('Mapa anterior'),
                           ),
                           OutlinedButton(
                             onPressed: result['has_more'] != true
@@ -193,7 +201,7 @@ class _CampaignMapLayerState extends State<CampaignMapLayer> {
                                     offset += 100;
                                     load();
                                   }),
-                            child: const Text('Siguiente'),
+                            child: const Text('Mapa siguiente'),
                           ),
                           TextButton.icon(
                             onPressed: () => setState(load),

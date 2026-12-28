@@ -98,7 +98,7 @@ class _AlertsPageState extends State<AlertsPage> {
               const EmptyBox(
                 'Registra o vincula un inmueble para recibir recordatorios.',
               ),
-            for (final item in items)
+            for (final item in items.take(recordPageSize))
               Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,15 +113,23 @@ class _AlertsPageState extends State<AlertsPage> {
                         leading: Icon(Icons.check_circle_outline, color: teal),
                         title: Text('Sin tareas preventivas pendientes'),
                       ),
-                    for (final message in item['messages'] as List)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
-                          Icons.notifications_active_outlined,
-                          color: teal,
-                        ),
-                        title: Text('$message'),
+                    RecordPages<dynamic>(
+                      items: item['messages'] as List,
+                      builder: (context, page, start) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final message in page)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(
+                                Icons.notifications_active_outlined,
+                                color: teal,
+                              ),
+                              title: Text('$message'),
+                            ),
+                        ],
                       ),
+                    ),
                     TextButton.icon(
                       onPressed: () async {
                         await Navigator.push(

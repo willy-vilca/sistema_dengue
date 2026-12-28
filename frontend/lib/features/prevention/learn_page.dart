@@ -153,18 +153,26 @@ class _LearnPageState extends State<LearnPage> {
                     'Recomendaciones de la organización',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  for (final entry in jsonList(value['items'] ?? []))
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
-                        Icons.check_circle_outline,
-                        color: teal,
-                      ),
-                      title: Text('${entry['label']}'),
-                      subtitle: '${entry['description']}'.isEmpty
-                          ? null
-                          : Text('${entry['description']}'),
+                  RecordPages<Json>(
+                    items: jsonList(value['items'] ?? []),
+                    builder: (context, page, start) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final entry in page)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(
+                              Icons.check_circle_outline,
+                              color: teal,
+                            ),
+                            title: Text('${entry['label']}'),
+                            subtitle: '${entry['description']}'.isEmpty
+                                ? null
+                                : Text('${entry['description']}'),
+                          ),
+                      ],
                     ),
+                  ),
                   const Text(
                     'Orientación preventiva general basada en MINSA, NTS 211-MINSA/DGIESP-2024. No certifica ausencia de dengue ni reemplaza una inspección.',
                   ),

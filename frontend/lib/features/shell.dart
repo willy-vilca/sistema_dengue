@@ -537,15 +537,23 @@ class _OverviewState extends State<Overview> {
               : Panel(
                   child: Column(
                     children: [
-                      for (final s in items)
-                        ListTile(
-                          leading: const Icon(
-                            Icons.location_on_outlined,
-                            color: teal,
-                          ),
-                          title: Text(s['name'] as String),
-                          subtitle: Text(s['kind'] as String),
+                      RecordPages<Json>(
+                        items: items,
+                        builder: (context, page, start) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final s in page)
+                              ListTile(
+                                leading: const Icon(
+                                  Icons.location_on_outlined,
+                                  color: teal,
+                                ),
+                                title: Text(s['name'] as String),
+                                subtitle: Text(s['kind'] as String),
+                              ),
+                          ],
                         ),
+                      ),
                     ],
                   ),
                 ),

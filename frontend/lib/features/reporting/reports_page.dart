@@ -31,7 +31,7 @@ class _ReportsPageState extends State<ReportsPage> {
   late Future<Json> data = load();
   Future<Json> load() => widget.api.get(
     '/admin/reports/$kind',
-    query: {...filters, 'offset': '$offset', 'limit': '30'},
+    query: {...filters, 'offset': '$offset', 'limit': '$recordPageSize'},
   );
   void refresh() => setState(() => data = load());
   void select(String value) => setState(() {
@@ -225,7 +225,7 @@ class _ReportsPageState extends State<ReportsPage> {
                   'Sector: ${applied['sector']} · ${applied['date_from']} — ${applied['date_to']} · Trabajador: ${applied['worker']}',
                 ),
                 if (kind != 'workers')
-                    Text('Estado: ${applied['status'] ?? 'Todos'}'),
+                    Text('Estado: ${reportStateLabel(kind, applied['status'])}'),
                   if (kind == 'campaigns')
                     Text('Campaña: ${applied['campaign'] ?? 'Todas'} · Ronda: ${applied['round'] ?? 'Todas'}'),
                   const SizedBox(height: 12),
@@ -276,7 +276,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       onPressed: offset == 0
                           ? null
                           : () {
-                              offset -= 30;
+                              offset -= recordPageSize;
                               refresh();
                             },
                       child: const Text('Anterior'),
@@ -285,7 +285,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       onPressed: offset + shown >= total
                           ? null
                           : () {
-                              offset += 30;
+                              offset += recordPageSize;
                               refresh();
                             },
                       child: const Text('Siguiente'),

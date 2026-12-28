@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/api.dart';
 import 'core/session.dart';
@@ -25,6 +26,9 @@ class _DengueAppState extends State<DengueApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Dengue360',
+    locale: const Locale('es', 'PE'),
+    supportedLocales: const [Locale('es', 'PE'), Locale('es')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     debugShowCheckedModeBanner: false,
     theme: dengueTheme(),
     home: ListenableBuilder(

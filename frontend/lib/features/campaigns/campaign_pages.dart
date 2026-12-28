@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
-import '../prevention/home_prevention.dart' show Pagination;
 import '../inspections/inspection_forms.dart';
 import '../territory/map_canvas.dart';
 import '../territory/territory_api.dart';
@@ -107,7 +106,7 @@ class _CampaignsPageState extends State<CampaignsPage> {
           children: [
             if (items.isEmpty)
               const EmptyBox('No hay campañas disponibles en este momento.'),
-            for (final c in items)
+            for (final c in items.take(recordPageSize))
               Panel(
                 child: RecordTile(
                   icon: Icons.event_note_outlined,
@@ -356,33 +355,57 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
         ],
         const SizedBox(height: 12),
         Text('Jornadas', style: Theme.of(context).textTheme.titleMedium),
-        for (final r in jsonList(c['rounds']))
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_available),
-            title: Text('${r['name']} · ${r['schedule_date']}'),
-            subtitle: citizen
-                ? null
-                : Text(
-                    '${r['progress']['performed']} de ${r['progress']['total']} realizadas',
-                  ),
+        RecordPages<Json>(
+          items: jsonList(c['rounds']),
+          builder: (context, page, start) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final r in page)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_available),
+                  title: Text('${r['name']} · ${r['schedule_date']}'),
+                  subtitle: citizen
+                      ? null
+                      : Text(
+                          '${r['progress']['performed']} de ${r['progress']['total']} realizadas',
+                        ),
+                ),
+            ],
           ),
+        ),
         if (admin)
           ExpansionTile(
             title: const Text('Avance por sector y trabajador'),
             children: [
-              for (final s in jsonList(c['sectors']))
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: progress(s['progress'] as Json, '${s['name']}'),
+              RecordPages<Json>(
+                items: jsonList(c['sectors']),
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final s in page)
+                      Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: progress(s['progress'] as Json, '${s['name']}'),
+                      ),
+                  ],
                 ),
-              for (final w in jsonList(c['workers']))
-                ListTile(
-                  title: Text('${w['name']}'),
-                  subtitle: Text(
-                    'Asignadas: ${w['assigned']['total']} · Realizadas en sus tareas: ${w['assigned']['performed']} · Ejecución personal: ${w['executed']}',
-                  ),
+              ),
+              RecordPages<Json>(
+                items: jsonList(c['workers']),
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final w in page)
+                      ListTile(
+                        title: Text('${w['name']}'),
+                        subtitle: Text(
+                          'Asignadas: ${w['assigned']['total']} · Realizadas en sus tareas: ${w['assigned']['performed']} · Ejecución personal: ${w['executed']}',
+                        ),
+                      ),
+                  ],
                 ),
+              ),
               const Text(
                 'Una tarea de brigada se cuenta una vez en el total; el ejecutor individual se distingue de los responsables asignados.',
               ),
@@ -467,7 +490,7 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
                 ? 'No hay intervenciones previstas para tu vivienda en esta campaña.'
                 : 'No hay tareas para esta selección.',
           ),
-        for (final t in items)
+        for (final t in items.take(recordPageSize))
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,18 +605,26 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
               ),
               if (markers.isEmpty)
                 const EmptyBox('No hay marcadores para esta selección.'),
-              for (final t in jsonList(value['tasks']))
-                ListTile(
-                  leading: Icon(
-                    interventionIcon(t['status']),
-                    color: interventionColor(t['status']),
-                  ),
-                  title: Text(
-                    '${t['code']} · ${interventionLabel(t['status'])}',
-                  ),
-                  subtitle: Text('${t['address']}'),
-                  onTap: () => openTask(t['id'] as String),
+              RecordPages<Json>(
+                items: jsonList(value['tasks']),
+                builder: (context, page, start) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final t in page)
+                      ListTile(
+                        leading: Icon(
+                          interventionIcon(t['status']),
+                          color: interventionColor(t['status']),
+                        ),
+                        title: Text(
+                          '${t['code']} · ${interventionLabel(t['status'])}',
+                        ),
+                        subtitle: Text('${t['address']}'),
+                        onTap: () => openTask(t['id'] as String),
+                      ),
+                  ],
                 ),
+              ),
               Wrap(
                 spacing: 10,
                 children: [
@@ -604,7 +635,7 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
                             mapOffset -= 100;
                             loadMap();
                           }),
-                    child: const Text('Anterior'),
+                    child: const Text('Mapa anterior'),
                   ),
                   OutlinedButton(
                     onPressed: value['has_more'] != true
@@ -613,7 +644,7 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
                             mapOffset += 100;
                             loadMap();
                           }),
-                    child: const Text('Siguiente'),
+                    child: const Text('Mapa siguiente'),
                   ),
                 ],
               ),

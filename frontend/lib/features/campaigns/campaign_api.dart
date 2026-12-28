@@ -5,7 +5,7 @@ class CampaignApi {
   final ApiClient api;
 
   Future<List<Json>> list(int offset) =>
-      api.list('/campaigns', query: {'offset': '$offset'});
+      api.list('/campaigns', query: {'offset': '$offset', 'limit': '$recordFetchSize'});
   Future<Json> detail(String id) => api.get('/campaigns/$id');
   Future<List<Json>> tasks(
     String id, {
@@ -24,6 +24,7 @@ class CampaignApi {
       'worker_id': ?worker,
       'include_removed': '$removed',
       'offset': '$offset',
+      'limit': '$recordFetchSize',
     },
   );
   Future<Json> candidates(String id, int offset) => api.get(
@@ -52,11 +53,11 @@ class CampaignApi {
       api.request('POST', '/campaign-tasks/$id/$action', body: body);
   Future<List<Json>> history(String id, bool task, int offset) => api.list(
     '${task ? '/campaign-tasks' : '/campaigns'}/$id/history',
-    query: {'offset': '$offset'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<Json> evidence(String id) => api.get('/campaign-evidence/$id');
   Future<List<Json>> workers(int offset) => api.list(
     '/admin/users',
-    query: {'role': 'worker', 'offset': '$offset', 'limit': '30'},
+    query: {'role': 'worker', 'active': 'true', 'offset': '$offset', 'limit': '$recordFetchSize'},
   );
 }

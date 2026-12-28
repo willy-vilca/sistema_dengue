@@ -119,8 +119,14 @@ def property_detail(property_id: str, auth: Current, db: Db):
 
 
 @router.get("/properties/{property_id}/history")
-def property_history(property_id: str, auth: Current, db: Db):
-    return history(db, authorized_property(db, auth.user, property_id))
+def property_history(
+    property_id: str,
+    auth: Current,
+    db: Db,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+):
+    return history(db, authorized_property(db, auth.user, property_id), offset, limit)
 
 
 @router.put("/properties/{property_id}")

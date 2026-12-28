@@ -65,7 +65,7 @@ class _HomeChooserState extends State<_HomeChooser> {
                 const EmptyBox(
                   'No hay inmuebles activos disponibles. Registra o vincula uno primero.',
                 ),
-              for (final h in items)
+              for (final h in items.take(recordPageSize))
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.home_outlined),
@@ -82,16 +82,16 @@ class _HomeChooserState extends State<_HomeChooser> {
                     onPressed: offset == 0
                         ? null
                         : () {
-                            offset -= 30;
+                            offset -= recordPageSize;
                             refresh();
                           },
                     child: const Text('Anterior'),
                   ),
                   OutlinedButton(
-                    onPressed: items.length < 30
+                    onPressed: items.length <= recordPageSize
                         ? null
                         : () {
-                            offset += 30;
+                            offset += recordPageSize;
                             refresh();
                           },
                     child: const Text('Siguiente'),

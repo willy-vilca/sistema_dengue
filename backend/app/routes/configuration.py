@@ -257,7 +257,9 @@ def catalogs(
         stmt = stmt.where(CatalogItem.active.is_(True))
     return list(
         db.scalars(
-            stmt.order_by(CatalogItem.category, CatalogItem.sort_order, CatalogItem.label)
+            stmt.order_by(
+                CatalogItem.category, CatalogItem.sort_order, CatalogItem.label, CatalogItem.id
+            )
             .offset(offset)
             .limit(limit)
         )

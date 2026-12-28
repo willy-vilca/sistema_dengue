@@ -9,7 +9,7 @@ class TerritoryApi {
       MapSettings.fromJson(await api.get('/territory/map-config'));
   Future<List<Json>> sectors() => api.list('/sectors');
   Future<List<Json>> catalogs(String category) =>
-      api.list('/catalogs', query: {'category': category, 'limit': '200'});
+      api.lookup('/catalogs', query: {'category': category});
   Future<Json> map({
     String? sector,
     required String layer,
@@ -36,11 +36,13 @@ class TerritoryApi {
       'status': ?status,
       'search': search,
       'offset': '$offset',
-      'limit': '30',
+      'limit': '$recordFetchSize',
     },
   );
   Future<Json> detail(String id) => api.get('/properties/$id');
-  Future<List<Json>> history(String id) => api.list('/properties/$id/history');
+  Future<List<Json>> history(String id, [int offset = 0]) => api.list(
+    '/properties/$id/history', query: {'offset': '$offset', 'limit': '$recordFetchSize'},
+  );
   Future<Json> save(Json body, {String? id}) async => Map<String, dynamic>.from(
     await api.request(
       id == null ? 'POST' : 'PUT',

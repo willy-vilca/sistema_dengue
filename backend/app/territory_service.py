@@ -383,7 +383,7 @@ def detail(db, user, value):
     return result
 
 
-def history(db, value):
+def history(db, value, offset=0, limit=100):
     zone = institution(db).timezone
     return [
         {
@@ -398,8 +398,9 @@ def history(db, value):
             select(AuditEvent, User.name)
             .outerjoin(User, AuditEvent.actor_id == User.id)
             .where(AuditEvent.entity == "property", AuditEvent.entity_id == value.id)
-            .order_by(AuditEvent.occurred_at.desc())
-            .limit(100)
+            .order_by(AuditEvent.occurred_at.desc(), AuditEvent.id)
+            .offset(offset)
+            .limit(limit)
         )
     ]
 

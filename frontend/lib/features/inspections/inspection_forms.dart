@@ -243,21 +243,29 @@ class _InspectionCommandFormState extends State<InspectionCommandForm> {
                       const Text(
                         'Selecciona solo los espacios que revisaste. Para una visita realizada confirma todos.',
                       ),
-                      for (final space in widget.spaces)
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${space['name']} · Piso ${space['floor']}',
-                          ),
-                          value: selected.contains(space['id']),
-                          onChanged: busy
-                              ? null
-                              : (checked) => setState(
-                                  () => checked == true
-                                      ? selected.add(space['id'] as String)
-                                      : selected.remove(space['id']),
+                      RecordPages<Json>(
+                        items: widget.spaces,
+                        builder: (context, page, start) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final space in page)
+                              CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${space['name']} · Piso ${space['floor']}',
                                 ),
+                                value: selected.contains(space['id']),
+                                onChanged: busy
+                                    ? null
+                                    : (checked) => setState(
+                                        () => checked == true
+                                            ? selected.add(space['id'] as String)
+                                            : selected.remove(space['id']),
+                                      ),
+                              ),
+                          ],
                         ),
+                      ),
                     ],
                     if (widget.evidence) ...[
                       const SizedBox(height: 8),

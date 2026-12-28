@@ -107,40 +107,48 @@ class _SectorsPageState extends State<SectorsPage> {
                 ? 'Todavía no hay territorios. Crea el primero.'
                 : 'Aún no tienes territorios disponibles.',
           ),
-        for (final s in items)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Panel(
-              padding: const EdgeInsets.all(14),
-              child: RecordTile(
-                icon: Icons.location_on_outlined,
-                title: s['name'] as String,
-                subtitle:
-                    '${s['kind']} · ${s['code']}\n${s['boundary'] == null ? 'Sin perímetro' : 'Perímetro configurado'}',
-                actions: [
-                  StatusChip(s['active'] == true),
-                  if (widget.admin)
-                    IconButton(
-                      tooltip: 'Editar',
-                      icon: const Icon(Icons.edit_outlined),
-                      onPressed: () => edit(items, s),
+        RecordPages<Json>(
+          items: items,
+          builder: (context, page, start) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final s in page)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Panel(
+                    padding: const EdgeInsets.all(14),
+                    child: RecordTile(
+                      icon: Icons.location_on_outlined,
+                      title: s['name'] as String,
+                      subtitle:
+                          '${s['kind']} · ${s['code']}\n${s['boundary'] == null ? 'Sin perímetro' : 'Perímetro configurado'}',
+                      actions: [
+                        StatusChip(s['active'] == true),
+                        if (widget.admin)
+                          IconButton(
+                            tooltip: 'Editar',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => edit(items, s),
+                          ),
+                        if (widget.admin)
+                          TextButton.icon(
+                            onPressed: () async {
+                              if (await editBoundary(context, widget.api, s) ==
+                                      true &&
+                                  mounted) {
+                                refresh();
+                              }
+                            },
+                            icon: const Icon(Icons.draw_outlined),
+                            label: const Text('Perímetro'),
+                          ),
+                      ],
                     ),
-                  if (widget.admin)
-                    TextButton.icon(
-                      onPressed: () async {
-                        if (await editBoundary(context, widget.api, s) ==
-                                true &&
-                            mounted) {
-                          refresh();
-                        }
-                      },
-                      icon: const Icon(Icons.draw_outlined),
-                      label: const Text('Perímetro'),
-                    ),
-                ],
-              ),
-            ),
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     ),
   );

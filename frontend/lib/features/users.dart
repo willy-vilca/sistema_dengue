@@ -21,7 +21,7 @@ class _UsersPageState extends State<UsersPage> {
   final search = TextEditingController();
   String role = '';
   int offset = 0;
-  static const pageSize = 30;
+  static const pageSize = recordPageSize;
   @override
   void initState() {
     super.initState();
@@ -39,7 +39,7 @@ class _UsersPageState extends State<UsersPage> {
     query: {
       'search': search.text.trim(),
       'offset': '$offset',
-      'limit': '$pageSize',
+      'limit': '$recordFetchSize',
       if (role.isNotEmpty) 'role': role,
     },
   );
@@ -249,17 +249,25 @@ class _UsersPageState extends State<UsersPage> {
                       const Text(
                         'Crea primero un territorio activo en Sectores.',
                       ),
-                    for (final s in available)
-                      CheckboxListTile(
-                        value: selection.contains(s['id']),
-                        title: Text(s['name'] as String),
-                        subtitle: Text(s['kind'] as String),
-                        onChanged: (v) => setLocal(
-                          () => v == true
-                              ? selection.add(s['id'] as String)
-                              : selection.remove(s['id'] as String),
-                        ),
+                    RecordPages<Json>(
+                      items: available,
+                      builder: (context, page, start) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final s in page)
+                            CheckboxListTile(
+                              value: selection.contains(s['id']),
+                              title: Text(s['name'] as String),
+                              subtitle: Text(s['kind'] as String),
+                              onChanged: (v) => setLocal(
+                                () => v == true
+                                    ? selection.add(s['id'] as String)
+                                    : selection.remove(s['id'] as String),
+                              ),
+                            ),
+                        ],
                       ),
+                    ),
                   ],
                 ),
               ),
@@ -368,7 +376,7 @@ class _UsersPageState extends State<UsersPage> {
           children: [
             if (items.isEmpty)
               const EmptyBox('No hay usuarios que coincidan con la búsqueda.'),
-            for (final u in items)
+            for (final u in items.take(recordPageSize))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
@@ -481,7 +489,7 @@ class _UsersPageState extends State<UsersPage> {
                 Text('Página ${offset ~/ pageSize + 1}'),
                 IconButton(
                   tooltip: 'Siguiente',
-                  onPressed: items.length == pageSize
+                  onPressed: items.length > pageSize
                       ? () {
                           offset += pageSize;
                           refresh();

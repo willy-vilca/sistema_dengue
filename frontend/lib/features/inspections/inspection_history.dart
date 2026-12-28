@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/components.dart';
-import '../prevention/home_prevention.dart' show Pagination;
 import 'inspection_api.dart';
 import 'inspection_status.dart';
 
@@ -81,7 +80,7 @@ class _InspectionHistoryPageState extends State<InspectionHistoryPage> {
         children: [
           if (events.isEmpty)
             const EmptyBox('No hay eventos registrados en esta página.'),
-          for (final e in events)
+          for (final e in events.take(recordPageSize))
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

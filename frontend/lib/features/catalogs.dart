@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/components.dart';
+import '../core/record_labels.dart';
 
-const categories = {
-  'property_type': 'Tipos de inmueble',
-  'space_type': 'Espacios',
-  'water_point_type': 'Puntos de agua',
-  'education': 'Textos educativos',
-  'recommendation': 'Recomendaciones',
-};
+const categories = catalogLabels;
 
 class CatalogsPage extends StatefulWidget {
   const CatalogsPage({super.key, required this.api});
@@ -33,7 +28,7 @@ class _CatalogsPageState extends State<CatalogsPage> {
     query: {
       'category': category,
       'include_inactive': 'true',
-      'limit': '50',
+      'limit': '$recordFetchSize',
       'offset': '$offset',
     },
   );
@@ -119,7 +114,7 @@ class _CatalogsPageState extends State<CatalogsPage> {
           children: [
             if (items.isEmpty)
               const EmptyBox('Este catálogo no tiene elementos.'),
-            for (final item in items)
+            for (final item in items.take(recordPageSize))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
@@ -148,18 +143,18 @@ class _CatalogsPageState extends State<CatalogsPage> {
                   icon: const Icon(Icons.chevron_left),
                   onPressed: offset > 0
                       ? () {
-                          offset -= 50;
+                          offset -= recordPageSize;
                           refresh();
                         }
                       : null,
                 ),
-                Text('Página ${offset ~/ 50 + 1}'),
+                Text('Página ${offset ~/ recordPageSize + 1}'),
                 IconButton(
                   tooltip: 'Siguiente',
                   icon: const Icon(Icons.chevron_right),
-                  onPressed: items.length == 50
+                  onPressed: items.length > recordPageSize
                       ? () {
-                          offset += 50;
+                          offset += recordPageSize;
                           refresh();
                         }
                       : null,

@@ -1,4 +1,5 @@
 import '../../core/api.dart';
+import '../../core/record_labels.dart';
 
 class CaseApi {
   const CaseApi(this.api);
@@ -23,7 +24,7 @@ class CaseApi {
       'date_from': ?from,
       'date_to': ?to,
       'offset': '$offset',
-      'limit': '30',
+      'limit': '$recordFetchSize',
     },
   );
   Future<Json> create(Json payload) async => Map<String, dynamic>.from(
@@ -32,7 +33,7 @@ class CaseApi {
   Future<Json> detail(String id) => api.get('/cases/$id');
   Future<List<Json>> history(String id, int offset) => api.list(
     '/cases/$id/history',
-    query: {'offset': '$offset', 'limit': '30'},
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<void> change(String id, Json payload) async =>
       api.request('POST', '/cases/$id/change', body: payload);
@@ -55,18 +56,16 @@ const caseStates = {
 };
 
 String caseLabel(dynamic status) => caseStates[status] ?? 'Estado desconocido';
-String caseActionLabel(dynamic action) =>
-    const {
-      'created': 'Reporte registrado',
-      'review': 'Iniciar revisión',
-      'correct': 'Corregir cantidad',
-      'verify': 'Validar cantidad',
-      'discard': 'Descartar reporte',
-      'followup': 'Asignar seguimiento',
-      'close': 'Cerrar seguimiento',
-      'reopen': 'Reabrir seguimiento',
-    }[action] ??
-    'Actualización';
+String caseActionLabel(dynamic action) => caseEventLabel(action);
+String caseCommandLabel(dynamic action) => const {
+  'review': 'Iniciar revisión',
+  'correct': 'Corregir cantidad',
+  'verify': 'Validar cantidad',
+  'discard': 'Descartar reporte',
+  'followup': 'Asignar seguimiento',
+  'close': 'Cerrar seguimiento',
+  'reopen': 'Reabrir seguimiento',
+}[action] ?? 'Actualizar reporte';
 const caseNotice =
     'Los reportes son declaraciones de diagnósticos comunicados. '
     'No constituyen diagnóstico, notificación oficial ni certificación clínica.';
