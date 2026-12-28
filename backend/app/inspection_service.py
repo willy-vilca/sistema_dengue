@@ -1,6 +1,7 @@
 """Transactional field inspection workflow, permission checked and replay safe."""
 
 from datetime import datetime
+from uuid import NAMESPACE_URL, uuid5
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
@@ -20,10 +21,12 @@ from .inspection_models import (
 )
 from .models import Sector, User, utcnow
 from .prevention_models import PointRevision, WaterPoint
+from .prevention_schemas import ReviewInput
 from .prevention_service import (
     get_point,
     request_hash,
     require_replay,
+    review_home,
     sanitize_photo,
     save_point,
     snapshot,
@@ -410,6 +413,23 @@ def finish_visit(db, user, visit_id, payload):
     visit.note = payload.note
     visit.version += 1
     db.flush()
+    review = None
+    if visit.status == "completed":
+        # The complete visit has checked every active space and current point version.
+        # Renew the preventive review in the same transaction, without changing point states.
+        review = review_home(
+            db,
+            user,
+            home.id,
+            ReviewInput(
+                request_id=uuid5(NAMESPACE_URL, f"dengue360:inspection-review:{visit.id}"),
+                inventory_revision=home.prevention_revision,
+                space_ids=sorted(selected),
+                no_points=not active,
+            ),
+            inspection_id=visit.id,
+            reviewed_at=visit.finished_at,
+        )
     next_visit = None
     if payload.next_date:
         next_visit = new_visit(
@@ -428,7 +448,11 @@ def finish_visit(db, user, visit_id, payload):
         payload,
         fingerprint,
         "finished",
-        {**visit_snapshot(visit), "next_visit_id": next_visit.id if next_visit else None},
+        {
+            **visit_snapshot(visit),
+            "next_visit_id": next_visit.id if next_visit else None,
+            **({"home_review_id": review.id} if review else {}),
+        },
         before=before,
         note=payload.note,
         photo=payload.photo,

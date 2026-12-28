@@ -108,6 +108,8 @@ En el menú Inspecciones y seguimientos, los trabajadores consultan su carga, vi
 
 La observación de campo conserva la declaración previa y su versión; editar un punto observado indica actualización pendiente de verificar. Una visita cerrada o sin acceso no cuenta como completada. Cada acción conserva autor, fecha e historial; las fotografías son opcionales, sanitizadas y de acceso autorizado. Las inspecciones no certifican ausencia de dengue.
 
+Al finalizar una visita como **Realizada**, con todos los espacios activos y las versiones actuales de cada punto revisadas, el backend registra también una nueva revisión preventiva del inventario, atribuida al trabajador y vinculada a la inspección en auditoría. La ficha, el mapa, la cobertura y la protección vigente se recalculan desde ese registro. Los puntos en riesgo o pendientes conservan su estado; una visita parcial, cerrada, sin acceso o reprogramada no renueva la evaluación completa. Una modificación posterior del inventario o el vencimiento de la revisión vuelve a invalidar su vigencia. Para visitas cerradas antes de esta corrección (28/12/2026), si el inventario sigue siendo el efectivamente revisado, el trabajador puede confirmar los espacios desde **Puntos de agua y revisión → Revisar espacios → Confirmar revisión**; no se crean revisiones históricas retroactivamente.
+
 Rutas API: `/inspections/panel`, `/inspections`, `/inspections/{id}`, `/inspections/{id}/start`, `/inspections/{id}/observations`, `/inspections/{id}/finish`, `/inspections/{id}/followups`, `/followups` y rutas de asignación, transición e historial (OpenAPI). Migración desde la fase anterior: `alembic upgrade head`.
 
 ### Casos de dengue (Fase 5)

@@ -215,9 +215,10 @@ def revisions(db, point, offset, limit):
     ]
 
 
-def review_home(db, user, property_id, payload):
+def review_home(db, user, property_id, payload, *, inspection_id=None, reviewed_at=None):
     home = writable_home(db, user, property_id)
-    fingerprint = request_hash(payload, property_id)
+    target = f"{property_id}:inspection:{inspection_id}" if inspection_id else property_id
+    fingerprint = request_hash(payload, target)
     prior = db.scalar(
         select(HomeReview).where(
             HomeReview.actor_id == user.id, HomeReview.request_id == str(payload.request_id)
@@ -265,6 +266,7 @@ def review_home(db, user, property_id, payload):
         no_points=payload.no_points,
         spaces=[{"id": s.id, "name": s.name, "floor": s.floor} for s in spaces],
         counts=counts,
+        reviewed_at=reviewed_at or utcnow(),
     )
     db.add(review)
     db.flush()
@@ -274,7 +276,12 @@ def review_home(db, user, property_id, payload):
         "prevention.reviewed",
         "property",
         home.id,
-        after={"review_id": review.id, "counts": counts, "no_points": review.no_points},
+        after={
+            "review_id": review.id,
+            "counts": counts,
+            "no_points": review.no_points,
+            **({"inspection_id": inspection_id} if inspection_id else {}),
+        },
     )
     return review
 

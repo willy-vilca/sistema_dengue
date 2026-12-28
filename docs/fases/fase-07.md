@@ -31,6 +31,10 @@ Se leyeron las directrices AGENTS.md, el documento de alcance y plan completo, e
 | RNF-04/08 | Vista adaptable, tarjetas/tabla horizontal, detalles, estados de carga/vacío/error; portal escritorio, APK Pixel 10a API 37 y pruebas widget en pantalla estrecha, navegación y filtros reales | Aprobado: Flutter y aceptación visual |
 | RNF-05 | Prueba sintética de 200 viviendas, 1000 puntos, 400 tareas (2 rondas), 10 reportes; paginación, límites y tiempos | Backend aprobado para escala de demostración; prueba integral/despliegue pertenece a fase 8 |
 
+## Corrección transversal tras la aceptación de fase 7 (28/12/2026)
+
+Hallazgo del usuario: un inmueble con inventario editado conservaba «Revisión pendiente» y los indicadores de sector no avanzaban pese a completar una visita y comprobar los puntos. Se integra el cierre completo con la revisión preventiva vigente (RF-I02/I03/I04 y los indicadores de padrón, mapa, cobertura y protección); véase la adenda del acta de fase 4. No se cambian los denominadores ni se confunde la protección declarada con la vigente. La prueba reproduce cinco puntos declarados protegidos de dos viviendas, tres en la vivienda visitada: de 0 % de cobertura y protección vigente pasa a 50 % de cobertura y 60 % de protección vigente. Las tres cuentas autorizadas reciben la misma ficha y mapa actualizado; el dashboard administrativo coincide. Una nueva edición vuelve a invalidar la evaluación. Regresión completa 39/39 y Ruff aprobados en esquemas aislados; backend exclusivamente, sin migración, ni cambios a los artefactos. Pendiente de aceptación visual en el servidor QA reiniciado por el usuario; fase 8 no iniciada.
+
 ## Evidencia ejecutada
 
 - Regresión final PostgreSQL: **32/32 pruebas aprobadas** (29 previas y tres de TP-09), 13,57 s. Ruff sin incidencias. TP-09 automatizado PostgreSQL, tres escenarios. Comparación de exportaciones y vistas para los siete módulos, campos y filas iguales; PDF encabezado/xref/vínculo de objetos comprobados estructuralmente; Excel ZIP CRC y XML de celdas sin fórmulas. La lectura de archivos descargados se verificó posteriormente (véase aceptación final).
