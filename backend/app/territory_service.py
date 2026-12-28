@@ -46,7 +46,9 @@ def community_sector_ids(db, user):
         db.scalars(
             accessible_properties(db, user)
             .with_only_columns(Property.sector_id)
-            .where(Property.status == "active", Property.sector_id.in_(allowed_sector_ids(db, user)))
+            .where(
+                Property.status == "active", Property.sector_id.in_(allowed_sector_ids(db, user))
+            )
         )
     )
 
@@ -131,6 +133,8 @@ def property_snapshot(value):
             "share_location",
             "share_prevention",
             "share_campaign",
+            "share_prevention_details",
+            "share_verification",
             "duplicate_of_id",
         )
     }
@@ -273,9 +277,7 @@ def update_property(db, user, value, payload):
         payload.latitude,
         payload.longitude,
     ):
-        value.share_location = False
-        value.share_prevention = False
-        value.share_campaign = False
+        value.clear_community_sharing()
     floors_changed = value.floors != payload.floors
     write_property_fields(value, payload)
     if save_spaces(db, user, value, payload.spaces) or floors_changed:
@@ -346,6 +348,8 @@ def detail(db, user, value):
             "share_location": value.share_location,
             "share_prevention": value.share_prevention,
             "share_campaign": value.share_campaign,
+            "share_prevention_details": value.share_prevention_details,
+            "share_verification": value.share_verification,
             "can_share": user.role == "citizen"
             and value.primary_citizen_id == user.id
             and value.status == "active",
@@ -466,7 +470,7 @@ def map_data(db, user, sector_id, layer, date_from=None, date_to=None):
     own = accessible_properties(db, user).where(Property.status == "active")
     if user.role == "citizen":
         # Scope community aggregates to sectors where this citizen has an approved active home.
-        home_sector_ids = set(db.scalars(own.with_only_columns(Property.sector_id)))
+        home_sector_ids = community_sector_ids(db, user)
         sectors = [s for s in sectors if s.id in home_sector_ids]
     if sector_id:
         sectors = [s for s in sectors if s.id == sector_id]
@@ -496,11 +500,17 @@ def map_data(db, user, sector_id, layer, date_from=None, date_to=None):
             )
         if user.role == "citizen":
             own_ids = own.with_only_columns(Property.id)
-            # No ID, code, address, resident, health or history for consented neighbor markers.
+            # Legacy consent shares location/summary only; details have explicit separate opt-in.
             for p in db.scalars(
                 select(Property)
                 .join(User, User.id == Property.primary_citizen_id)
+                .join(
+                    HouseholdLink,
+                    (HouseholdLink.property_id == Property.id)
+                    & (HouseholdLink.citizen_id == User.id),
+                )
                 .where(
+                    HouseholdLink.status == "approved",
                     Property.status == "active",
                     Property.share_location.is_(True),
                     User.active.is_(True),
@@ -508,11 +518,16 @@ def map_data(db, user, sector_id, layer, date_from=None, date_to=None):
                     Property.sector_id.in_(ids),
                     Property.id.not_in(own_ids),
                 )
+                .order_by(Property.id)
                 .limit(2000)
             ):
                 marker = {"latitude": p.latitude, "longitude": p.longitude, "kind": "shared"}
                 if p.share_prevention:
                     marker["prevention_status"] = states[p.id]["status"]
+                    if p.share_prevention_details:
+                        # This identifier is accepted only by the public projection route.
+                        marker["id"] = "shared:" + p.id
+                        marker["code"] = "Vivienda con prevención compartida"
                 markers.append(marker)
     if layer == "inspections":
         from .inspection_service import inspection_markers

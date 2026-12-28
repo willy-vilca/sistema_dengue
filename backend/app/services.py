@@ -98,9 +98,7 @@ def invalidate_user_access(db: Session, user: User, actor: User):
                 Property.primary_citizen_id == user.id, Property.share_location.is_(True)
             )
         ):
-            value.share_location = False
-            value.share_prevention = False
-            value.share_campaign = False
+            value.clear_community_sharing()
             value.version += 1
             value.updated_by = actor.id
             value.updated_at = utcnow()

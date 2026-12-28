@@ -4,9 +4,9 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from .. import campaign_access as access
-from ..campaign_community import community_map
 from .. import campaign_service as svc
 from .. import campaign_views as views
+from ..campaign_community import community_map
 from ..campaign_models import Campaign, CampaignEvent, CampaignRound, CampaignTarget
 from ..campaign_schemas import (
     AssignmentChange,
@@ -166,8 +166,13 @@ def citizen_campaign_map(
     limit: int = Query(100, ge=1, le=200),
 ):
     return community_map(
-        db, auth.user, access.get_campaign(db, auth.user, campaign_id),
-        round_id, sector_id, offset, limit,
+        db,
+        auth.user,
+        access.get_campaign(db, auth.user, campaign_id),
+        round_id,
+        sector_id,
+        offset,
+        limit,
     )
 
 

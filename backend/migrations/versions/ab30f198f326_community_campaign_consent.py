@@ -11,7 +11,8 @@ depends_on = None
 
 def upgrade():
     op.add_column(
-        "properties", sa.Column("share_campaign", sa.Boolean(), nullable=False, server_default=sa.false())
+        "properties",
+        sa.Column("share_campaign", sa.Boolean(), nullable=False, server_default=sa.false()),
     )
 
 

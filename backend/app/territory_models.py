@@ -29,6 +29,12 @@ class Property(Base):
         CheckConstraint("status IN ('active','inactive','archived')", name="ck_property_status"),
         CheckConstraint("location_source IN ('manual','gps')", name="ck_property_source"),
         UniqueConstraint("created_by", "request_id", name="uq_property_request"),
+        CheckConstraint(
+            "(NOT share_campaign OR share_location) AND "
+            "(NOT share_prevention_details OR (share_location AND share_prevention)) AND "
+            "(NOT share_verification OR share_prevention_details)",
+            name="ck_community_sharing",
+        ),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     code: Mapped[str] = mapped_column(String(32), unique=True)
@@ -47,6 +53,10 @@ class Property(Base):
     share_location: Mapped[bool] = mapped_column(Boolean, default=False)
     share_prevention: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     share_campaign: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    share_prevention_details: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false"
+    )
+    share_verification: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     primary_citizen_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     duplicate_of_id: Mapped[str | None] = mapped_column(ForeignKey("properties.id"))
     request_id: Mapped[str] = mapped_column(String(36))
@@ -56,6 +66,14 @@ class Property(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
+
+    def clear_community_sharing(self):
+        """Revoke every individual disclosure when location or ownership is invalidated."""
+        self.share_location = False
+        self.share_prevention = False
+        self.share_campaign = False
+        self.share_prevention_details = False
+        self.share_verification = False
 
 
 class PropertySpace(Base):

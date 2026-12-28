@@ -287,44 +287,38 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     }
   }
 
-  Future<void> updateShare(
-    Json p,
-    bool enabled, {
-    bool? sharePrevention,
-    bool? shareCampaign,
-  }) async {
-    final preventive = enabled && (sharePrevention ?? p['share_prevention'] == true);
-    final campaign = enabled && (shareCampaign ?? p['share_campaign'] == true);
-    if (enabled &&
-        (p['share_location'] != true ||
-            (preventive && p['share_prevention'] != true) ||
-            (campaign && p['share_campaign'] != true))) {
+  Future<void> updateShare(Json p, String key, bool enabled) async {
+    const descriptions = {
+      'share_location': 'Los vecinos vinculados a viviendas de tu sector podrán ver tu ubicación exacta en el mapa. No se mostrará tu dirección escrita ni identidad.',
+      'share_prevention': 'Los vecinos podrán ver el estado preventivo declarado de tu vivienda en el mapa.',
+      'share_prevention_details': 'Los vecinos podrán abrir una ficha con tipos de puntos de agua, tipos de espacios, estados declarados y fechas de revisión. No se muestran nombres, notas ni imágenes.',
+      'share_verification': 'Los vecinos también podrán consultar el estado y la fecha de la última comprobación de cada punto, sin identificar al trabajador.',
+      'share_campaign': 'Los vecinos podrán ver si tu vivienda recibió una intervención de una campaña o ronda, sin identificar al trabajador ni revelar incidencias.',
+    };
+    final choices = <String, bool>{
+      for (final field in descriptions.keys) field: p[field] == true,
+    };
+    choices[key] = enabled;
+    if (choices['share_location'] != true) {
+      for (final field in descriptions.keys) {
+        choices[field] = false;
+      }
+    }
+    if (choices['share_prevention'] != true) {
+      choices['share_prevention_details'] = false;
+    }
+    if (choices['share_prevention_details'] != true) {
+      choices['share_verification'] = false;
+    }
+    if (enabled) {
       final yes = await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
-          title: Text(
-            shareCampaign == true
-                ? 'Compartir avance de fumigación'
-                : preventive
-                ? 'Compartir estado preventivo'
-                : 'Compartir ubicación exacta',
-          ),
-          content: Text(
-            shareCampaign == true
-                ? 'Los vecinos autorizados podrán ver si tu vivienda ya recibió la intervención de una campaña o ronda. No verán datos personales, incidencias, trabajadores ni datos sanitarios. Puedes revocar este permiso.'
-                : preventive
-                ? 'Los ciudadanos de tu sector podrán ver el estado preventivo declarado en tu marcador. No se compartirán puntos individuales, identidad, evidencias o datos sanitarios. Puedes revocar este permiso.'
-                : 'Los ciudadanos vinculados a otras viviendas de tu sector podrán ver un marcador de ubicación, sin nombre, dirección, historial ni datos sanitarios. Puedes revocar esta autorización en cualquier momento.',
-          ),
+        builder: (context) => AlertDialog(
+          title: const Text('Autorizar información compartida'),
+          content: Text('${descriptions[key]} Puedes retirar este permiso en cualquier momento. Los casos de dengue nunca se comparten por vivienda.'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Autorizar'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Autorizar')),
           ],
         ),
       );
@@ -334,14 +328,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     setState(() => busy = true);
     try {
       await widget.service.api.request(
-        'PATCH',
-        '/properties/${widget.id}/share',
-        body: {
-          'version': p['version'],
-          'share_location': enabled,
-          'share_prevention': preventive,
-          'share_campaign': campaign,
-        },
+        'PATCH', '/properties/${widget.id}/share',
+        body: {'version': p['version'], ...choices},
       );
       if (mounted) reload();
     } catch (e) {
@@ -349,6 +337,40 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Widget consentControls(Json p) {
+    final titular = p['can_share'] == true;
+    final location = p['share_location'] == true;
+    final summary = p['share_prevention'] == true;
+    final details = p['share_prevention_details'] == true;
+    Widget toggle(String key, String title, String description) => SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title), subtitle: Text(description),
+      value: p[key] == true,
+      onChanged: busy || (!titular && p[key] != true) ? null : (v) => updateShare(p, key, v),
+    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Divider(),
+      Text('Privacidad comunitaria', style: Theme.of(context).textTheme.titleMedium),
+      const Text('Tú decides qué información de tu vivienda compartir con vecinos de tu sector. Los casos de dengue siempre se muestran agrupados.'),
+      if (!titular)
+        const Text('Solo el titular puede autorizar. Un residente vinculado puede retirar el permiso de ubicación.'),
+      toggle('share_location', 'Compartir ubicación con mi sector',
+        'Al desactivarla se retiran todos los permisos de publicación individual.'),
+      if (titular && location) ...[
+        toggle('share_prevention', 'Compartir estado preventivo',
+          'Mostrar el indicador declarado en tu marcador.'),
+        if (summary)
+          toggle('share_prevention_details', 'Compartir detalle de puntos de agua',
+            'Permitir que un vecino abra una ficha preventiva sin datos personales.'),
+        if (summary && details)
+          toggle('share_verification', 'Compartir verificaciones de campo',
+            'Incluir resultado y fecha de la comprobación de los puntos.'),
+        toggle('share_campaign', 'Compartir avance de fumigación',
+          'Mostrar si se realizó la intervención de una campaña o ronda.'),
+      ],
+    ]);
   }
 
   Future<void> changeStatus(Json p) async {
@@ -629,48 +651,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                           height: 260,
                         ),
                       ),
-                      if (citizen &&
-                          p['can_share'] == true &&
-                          p['share_location'] == true)
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Compartir estado preventivo'),
-                          subtitle: const Text(
-                            'Opcional: solo el estado declarado del inmueble, sin detalle privado.',
-                          ),
-                          value: p['share_prevention'] == true,
-                          onChanged: busy
-                              ? null
-                              : (v) => updateShare(p, true, sharePrevention: v),
-                        ),
-                      if (citizen && p['can_share'] == true && p['share_location'] == true)
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Compartir avance de fumigación'),
-                          subtitle: const Text('Publicar solamente si se realizó la intervención en el mapa comunitario.'),
-                          value: p['share_campaign'] == true,
-                          onChanged: busy ? null : (v) => updateShare(p, true, shareCampaign: v),
-                        ),
-                      if (citizen &&
-                          (p['can_share'] == true ||
-                              p['share_location'] == true))
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text(
-                            'Compartir ubicación con mi sector',
-                          ),
-                          subtitle: const Text(
-                            'Solo un marcador, sin datos privados. Consentimiento revocable.',
-                          ),
-                          value: p['share_location'] == true,
-                          onChanged: busy
-                              ? null
-                              : (v) {
-                                  if (!v || p['can_share'] == true) {
-                                    updateShare(p, v);
-                                  }
-                                },
-                        ),
+                      if (citizen && (p['can_share'] == true || p['share_location'] == true))
+                        consentControls(p),
                     ],
                   ),
                 ),

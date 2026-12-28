@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from ..audit import record
+from ..community_prevention import shared_property
 from ..config import get_settings
 from ..errors import fail
 from ..geometry import contains, require_contains
@@ -67,6 +68,17 @@ def territorial_map(
     date_to: date | None = None,
 ):
     return map_data(db, auth.user, sector_id, layer, date_from, date_to)
+
+
+@router.get("/territory/shared-properties/{property_id}")
+def shared_prevention(
+    property_id: str,
+    auth: Current,
+    db: Db,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(11, ge=1, le=11),
+):
+    return shared_property(db, auth.user, property_id, offset, limit)
 
 
 @router.get("/properties")
@@ -159,9 +171,7 @@ def property_status(property_id: str, payload: PropertyStatus, auth: Admin, db: 
     before = property_snapshot(value)
     value.status = payload.status
     if value.status != "active":
-        value.share_location = False
-        value.share_prevention = False
-        value.share_campaign = False
+        value.clear_community_sharing()
     increment(value, auth.user)
     record(
         db,
@@ -195,6 +205,8 @@ def share_property(property_id: str, payload: ShareInput, auth: Current, db: Db)
     value.share_location = payload.share_location
     value.share_prevention = payload.share_location and payload.share_prevention
     value.share_campaign = payload.share_location and payload.share_campaign
+    value.share_prevention_details = value.share_prevention and payload.share_prevention_details
+    value.share_verification = value.share_prevention_details and payload.share_verification
     increment(value, auth.user)
     record(
         db,
@@ -219,9 +231,8 @@ def resolve_duplicate(property_id: str, payload: DuplicateResolution, auth: Admi
     if db.scalar(select(Property.id).where(Property.duplicate_of_id == value.id).limit(1)):
         fail(409, "has_duplicates", "El inmueble ya es registro principal de otros duplicados.")
     before = property_snapshot(value)
-    value.status, value.duplicate_of_id, value.share_location = "archived", canonical.id, False
-    value.share_prevention = False
-    value.share_campaign = False
+    value.status, value.duplicate_of_id = "archived", canonical.id
+    value.clear_community_sharing()
     increment(value, auth.user)
     record(
         db,
@@ -370,9 +381,8 @@ def decide_link(link_id: str, payload: LinkDecision, auth: Admin, db: Db):
         value.primary_citizen_id = citizen.id
         increment(value, auth.user)
     if payload.status == "revoked" and value.primary_citizen_id == citizen.id:
-        value.primary_citizen_id, value.share_location = None, False
-        value.share_prevention = False
-        value.share_campaign = False
+        value.primary_citizen_id = None
+        value.clear_community_sharing()
         increment(value, auth.user)
     record(
         db,

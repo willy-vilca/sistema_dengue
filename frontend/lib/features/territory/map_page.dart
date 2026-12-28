@@ -7,6 +7,7 @@ import 'location_native.dart'
     as location;
 import 'map_canvas.dart';
 import 'property_pages.dart';
+import 'shared_prevention_page.dart';
 import 'territory_api.dart';
 import '../prevention/prevention_status.dart';
 import '../inspections/inspection_status.dart';
@@ -40,7 +41,14 @@ class _MapPageState extends State<MapPage> {
   bool locating = false;
   bool get citizen => widget.role == 'citizen';
   Future<void> openMarker(String id) async {
-    if (layer == 'cases' && widget.caseAccess && !citizen) {
+    if (citizen && layer == 'properties' && id.startsWith('shared:')) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(builder: (_) => SharedPreventionPage(
+          service: service, id: id.substring('shared:'.length),
+        )),
+      );
+    } else if (layer == 'cases' && widget.caseAccess && !citizen) {
       try {
         final property = await service.detail(id);
         if (!mounted) return;
@@ -312,6 +320,8 @@ class _MapPageState extends State<MapPage> {
                           Icons.location_on_outlined,
                           'Ubicación compartida',
                         ),
+                        if (citizen && layer == 'properties')
+                          const _Legend(Icons.shield_outlined, 'Ficha preventiva compartida'),
                         const _Legend(
                           Icons.crop_square,
                           'Perímetro configurado',
@@ -339,6 +349,8 @@ class _MapPageState extends State<MapPage> {
                       ],
                     ],
                   ),
+                  if (citizen && layer == 'properties')
+                    const Text('Toca un marcador o una ficha del listado para consultar la prevención que su titular ha autorizado.'),
                   const SizedBox(height: 12),
                   if (layer == 'cases')
                     Padding(
@@ -380,13 +392,13 @@ class _MapPageState extends State<MapPage> {
                       ],
                     ),
                   ),
-                  if (!citizen && pins.isNotEmpty)
+                  if (pins.any((p) => p['id'] != null) && (!citizen || layer == 'properties'))
                     Panel(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'Inmuebles visibles',
+                            citizen ? 'Viviendas con ficha disponible' : 'Inmuebles visibles',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           RecordPages<Json>(
@@ -411,6 +423,8 @@ class _MapPageState extends State<MapPage> {
                                             )
                                           : layer == 'cases'
                                           ? Text('${p['reported']} reportados')
+                                          : citizen
+                                          ? Text(preventionLabel(p['prevention_status']))
                                           : null,
                                       trailing: const Icon(Icons.chevron_right),
                                       onTap: () =>

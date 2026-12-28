@@ -9,7 +9,7 @@ from .campaign_models import CampaignRound, CampaignTarget, CampaignTask
 from .campaign_views import counts, round_view
 from .errors import fail
 from .models import Sector, User
-from .territory_models import Property
+from .territory_models import HouseholdLink, Property
 from .territory_service import accessible_properties, community_sector_ids
 
 
@@ -41,10 +41,25 @@ def community_map(db, user, campaign, round_id, sector_id, offset, limit):
         grouped[row[1].id].append(row)
     complete = sum(all(t.status == "performed" for t, *_ in group) for group in grouped.values())
     owned = set(db.scalars(accessible_properties(db, user).with_only_columns(Property.id)))
-    owners = set(db.scalars(
-        select(User.id).where(User.active.is_(True), User.role == "citizen",
-                              User.id.in_({home.primary_citizen_id for _, _, _, home in rows}))
-    ))
+    consent_homes = set(
+        db.scalars(
+            select(Property.id)
+            .join(User, User.id == Property.primary_citizen_id)
+            .join(
+                HouseholdLink,
+                (HouseholdLink.property_id == Property.id) & (HouseholdLink.citizen_id == User.id),
+            )
+            .where(
+                User.active.is_(True),
+                User.role == "citizen",
+                HouseholdLink.status == "approved",
+                Property.share_location.is_(True),
+                Property.share_campaign.is_(True),
+                Property.sector_id.in_(selected),
+                Property.status == "active",
+            )
+        )
+    )
     selected_rows = [row for row in rows if round_id is None or row[2].id == round_id]
     # Without a round, a pin indicates fulfillment of all rounds for this home.
     marker_groups = defaultdict(list)
@@ -54,9 +69,7 @@ def community_map(db, user, campaign, round_id, sector_id, offset, limit):
     hidden = defaultdict(list)
     for group in marker_groups.values():
         _, target, _, home = group[0]
-        authorized = home.id in owned or (
-            home.share_location and home.share_campaign and home.primary_citizen_id in owners
-        )
+        authorized = home.id in owned or home.id in consent_homes
         unchanged = (
             home.status == "active"
             and home.sector_id == target.sector_id
@@ -65,15 +78,19 @@ def community_map(db, user, campaign, round_id, sector_id, offset, limit):
         )
         if authorized and unchanged:
             performed = all(task.status == "performed" for task, *_ in group)
-            pins.append({
-                "latitude": home.latitude,
-                "longitude": home.longitude,
-                "campaign_status": "performed" if performed else "pending",
-                "code": "Mi vivienda" if home.id in owned else "Vivienda compartida",
-            })
+            pins.append(
+                {
+                    "latitude": home.latitude,
+                    "longitude": home.longitude,
+                    "campaign_status": "performed" if performed else "pending",
+                    "code": "Mi vivienda" if home.id in owned else "Vivienda compartida",
+                }
+            )
         else:
             hidden[target.sector_id].extend(group)
-    boundaries = list(db.scalars(select(Sector).where(Sector.id.in_(selected)).order_by(Sector.name)))
+    boundaries = list(
+        db.scalars(select(Sector).where(Sector.id.in_(selected)).order_by(Sector.name))
+    )
     return {
         "progress": counts(rows),
         "coverage": {
@@ -87,12 +104,14 @@ def community_map(db, user, campaign, round_id, sector_id, offset, limit):
         ],
         "sectors": [
             {
-                "id": s.id, "name": s.name, "boundary": s.boundary,
+                "id": s.id,
+                "name": s.name,
+                "boundary": s.boundary,
                 "progress": counts([row for row in selected_rows if row[1].sector_id == s.id]),
                 "without_marker": counts(hidden[s.id]),
             }
             for s in boundaries
         ],
-        "markers": pins[offset:offset + limit],
+        "markers": pins[offset : offset + limit],
         "has_more": len(pins) > offset + limit,
     }

@@ -62,6 +62,8 @@ class ShareInput(Strict):
     share_location: bool
     share_prevention: bool = False
     share_campaign: bool = False
+    share_prevention_details: bool = False
+    share_verification: bool = False
     version: int = Field(ge=1)
 
 

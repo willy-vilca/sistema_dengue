@@ -214,6 +214,8 @@ const _fieldLabels = <String, String>{
   'share_location': 'Compartir ubicación',
   'share_prevention': 'Compartir estado preventivo',
   'share_campaign': 'Compartir avance de fumigación',
+  'share_prevention_details': 'Compartir detalle preventivo',
+  'share_verification': 'Compartir verificaciones de campo',
   'no_points': 'Sin puntos identificados',
   'counts': 'Conteos de puntos',
   'pending': 'Pendientes',

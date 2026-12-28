@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -20,6 +22,22 @@ class CommunityCampaignPage extends StatefulWidget {
 class _CommunityCampaignPageState extends State<CommunityCampaignPage> {
   String? sector, round;
   int offset = 0;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent != false) { refresh(); }
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
   late Future<Json> data = load();
   late Future<MapSettings> settings = TerritoryApi(widget.service.api).settings();
 
@@ -100,7 +118,7 @@ class _CommunityCampaignPageState extends State<CommunityCampaignPage> {
             Text(round == null
                 ? 'Realizada: todas las rondas completadas. Pendiente: queda al menos una ronda.'
                 : 'Los marcadores representan solamente la ronda seleccionada.'),
-            const Text('Se muestran tu vivienda y ubicaciones con autorización para publicar avance. Las demás están incluidas en los totales por sector.'),
+            const Text('Se muestran tu vivienda y ubicaciones con autorización para publicar avance. Las demás están incluidas en los totales por sector. En una campaña finalizada, pendiente significa que quedó sin realizar.'),
             if (markers.isEmpty) const EmptyBox('No hay ubicaciones autorizadas en este grupo.'),
             if (offset > 0 || result['has_more'] == true)
               Wrap(spacing: 8, children: [
