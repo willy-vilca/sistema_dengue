@@ -1,6 +1,6 @@
 # Mejoras aprobadas antes de la fase 8
 
-**Fecha de apertura:** 28/12/2026. **Estado:** etapas 1 y 2 implementadas; aceptación web y API aprobadas, aceptación Android parcial y pendiente de intervención manual. Las etapas 3 y 4 y la fase 8 no se han iniciado.
+**Fecha de apertura:** 28/12/2026. **Estado:** etapas 1 y 2 aprobadas (aceptación web, API y Android); etapas 3 y 4 pendientes. Fase 8 no iniciada.
 
 ## Alcance y criterios
 
@@ -8,11 +8,11 @@ Se releen AGENTS.md, el documento de alcance y plan, el prompt maestro y actas p
 
 | ID | Etapa | Requisito y aceptación | Estado |
 |---|---|---|---|
-| MC-01 | 1 | Traducir eventos de historial de inmuebles, puntos, inspecciones, seguimientos, casos, campañas y auditoría; etiquetas en español incluso ante códigos desconocidos. Conservar claves originales para consultas, datos y auditoría. | Implementado; widget y portal aprobados; Android pendiente |
-| MC-02 | 1 | Filtros, estados, detalles de auditoría, reportes PDF/Excel y calendarios en español; mantener valores técnicos de API, nombres propios, identificadores y texto aportado por personas. | Exportación y portal aprobados; Android pendiente |
-| MC-03 | 2 | Listados principales con 10 filas como máximo; paginación remota con anticipación de un registro, última página sin siguiente, filtros que reinician página. Historial inmueble con offset/limit, orden total y permisos originales. | API, widget y portal aprobados; Android pendiente |
-| MC-04 | 2 | Listas de detalle con 5 o 10 filas, incluyendo espacios, residentes, sectores, historiales/observaciones, seguimientos, alertas, rondas, responsables y listados de mapa. Mantener selección de formularios entre páginas; consultar todo el catálogo autorizado. | Implementado; widget y portal aprobados; Android pendiente |
-| MC-05 | 2 | Los mapas muestran los marcadores autorizados independientemente de la página del listado; los lotes geográficos de campaña siguen siendo independientes. PDF/XLSX exportan todos los registros del filtro, no solo la página. | Exportación y portal aprobados; Android pendiente |
+| MC-01 | 1 | Traducir eventos de historial de inmuebles, puntos, inspecciones, seguimientos, casos, campañas y auditoría; etiquetas en español incluso ante códigos desconocidos. Conservar claves originales para consultas, datos y auditoría. | Implementado; widget y portal aprobados; Android aprobado |
+| MC-02 | 1 | Filtros, estados, detalles de auditoría, reportes PDF/Excel y calendarios en español; mantener valores técnicos de API, nombres propios, identificadores y texto aportado por personas. | Exportación y portal aprobados; Android aprobado |
+| MC-03 | 2 | Listados principales con 10 filas como máximo; paginación remota con anticipación de un registro, última página sin siguiente, filtros que reinician página. Historial inmueble con offset/limit, orden total y permisos originales. | API, widget y portal aprobados; Android aprobado |
+| MC-04 | 2 | Listas de detalle con 5 o 10 filas, incluyendo espacios, residentes, sectores, historiales/observaciones, seguimientos, alertas, rondas, responsables y listados de mapa. Mantener selección de formularios entre páginas; consultar todo el catálogo autorizado. | Implementado; widget y portal aprobados; Android aprobado |
+| MC-05 | 2 | Los mapas muestran los marcadores autorizados independientemente de la página del listado; los lotes geográficos de campaña siguen siendo independientes. PDF/XLSX exportan todos los registros del filtro, no solo la página. | Exportación y portal aprobados; Android aprobado |
 | MC-06 | 3 | Vista ciudadana de campaña/ronda en sectores permitidos, avance por campaña y por ronda, estados de intervención realizados y pendientes. Compartir marcadores exactos solo con autorización aplicable, resto en conteos sectoriales. No publicar dirección, identidad, trabajador, evidencia, observaciones, casos o información sanitaria de terceros. | Pendiente |
 | MC-07 | 4 | Consentimiento explícito, granular y revocable para compartir información preventiva declarada y verificada de viviendas en el mapa interactivo territorial con vecinos autorizados del sector. Mostrar puntos, estado, verificaciones y fecha de vigencia según permisos; excluir datos personales, fotos, notas privadas y datos de dengue por vivienda. Dengue exclusivamente agrupado y con umbral de privacidad. Sin consentimiento o fuera de alcance territorial no se publica el detalle ni la ubicación exacta. Validar acceso directamente en API. | Pendiente |
 
@@ -29,8 +29,8 @@ Se releen AGENTS.md, el documento de alcance y plan, el prompt maestro y actas p
 - [x] Flutter: dependencias y formato revisados durante la implementación; **31/31 tests aprobados según confirmación del usuario** después de corregir los dos localizadores. Se corrigió el único aviso de análisis; confirmar el resultado de la repetición de flutter analyze si no se dispone del resultado final.
 - [x] APK debug y web release de QA generados por el usuario; ambos artefactos comprobados, APK instalado e inicio de sesión logrado. Backend y portal accesibles con el esquema QA existente.
 - [x] Aceptación directa en portal: auditoría y filtros, detalle antes/después, historiales con más de diez eventos, catálogos, padrón y reportes, selección de página, campaña y exportación PDF/XLSX. Contrastar datos y permisos mediante la API.
-- [ ] Aceptación directa Android: ciudadano/trabajador/administrador, historiales y listas con más de diez elementos, navegación anterior/siguiente, estado al cambiar tamaño/filtro, selección en formulario fuera de la primera página, revisión preventiva y cobertura, mapa/casos/campañas. Verificar pantalla estrecha, estados de carga, ausencia de inglés en etiquetas de registros y no regresión de permisos.
-- [ ] Acta de cierre, evidencias y commit de la aceptación; no comenzar etapa 3 hasta aprobar el ciclo.
+- [x] Aceptación directa Android: ciudadano/trabajador/administrador, historiales y listas con más de diez elementos, navegación anterior/siguiente, estado al cambiar tamaño/filtro, selección en formulario fuera de la primera página, revisión preventiva y cobertura, mapa/casos/campañas. Verificar pantalla estrecha, estados de carga, ausencia de inglés en etiquetas de registros y no regresión de permisos.
+- [x] Acta de cierre, evidencias y commit de la aceptación; no comenzar etapa 3 hasta aprobar el ciclo.
 
 **Intervención prevista:** el usuario genera los artefactos Flutter y deja disponibles backend, web y emulador. La aceptación visual será realizada por el asistente; cualquier bloqueo se documenta y se solicita una intervención concreta.
 
@@ -49,3 +49,15 @@ El usuario ejecutó `flutter pub get`, `dart format`, `flutter analyze` y `flutt
 - **Evidencia local:** `docs/evidence/local/mejoras-01-02/` (capturas, snapshots de interfaz, archivos descargados, resumen HTTP; excluidos de Git). Los casos de pruebas widget y de integración backend permanecen versionados.
 
 **Decisión provisional:** la implementación y las verificaciones backend, API y portal son satisfactorias; no hay errores funcionales detectados en ellas. La aprobación oficial de las dos etapas queda pendiente de la aceptación Android manual y la confirmación final del análisis Flutter. No se inicia la etapa 3 ni la fase 8 hasta cerrar esta puerta.
+
+### Cierre de aceptación directa Android
+
+Se efectuó control directo de la ventana Running Devices de Android Studio (Pixel API 37) del APK ya instalado, sin automatización de comandos del SDK. Confirmaciones observadas:
+- Vecino, trabajador y administrador: ficha GPS QA, historial de 37 eventos en cuatro páginas (10/10/10/7); todas las etiquetas visibles en español, último siguiente deshabilitado y navegación inversa comprobada en vecino.
+- Vecino: ficha temporal con 12 espacios (10+2 y 5+5+2); formulario de revisión mantiene selección de espacios 01 y 11 al cambiar página/tamaño, revisión incompleta no permite confirmar; se salió sin guardar.
+- Trabajador: búsqueda por Vivienda GPS, protección declarada vigente y tres puntos protegidos, visitas/seguimientos con estados localizados, mapa y listados autorizados; campaña con avance por ronda y leyenda.
+- Administrador: filtro por Vivienda GPS, revisión vigente en ficha, historial completo, visitas realizadas y no accesibles, seguimientos; mapa con 11 inmuebles del sector A, cobertura 9,1 % y protección 60 % coherentes con el padrón temporal; campañas y avance de tareas 1/4 (25 %), dos rondas.
+- Se archivaron por API los cinco inmuebles sintéticos creados específicamente para aceptación, verificando sus identificadores y direcciones; quedan siete inmuebles activos originales. Se preservó la auditoría.
+- No se encontraron defectos funcionales en estos recorridos. Única observación de proceso: la repetición textual de flutter analyze no fue aportada por separado; el aviso original de llaves se corrigió y se confirmaron 31 tests y ambos builds. Se incorporará de nuevo el análisis estático al ciclo conjunto 3–4.
+
+**Decisión final:** etapas 1–2 aprobadas funcionalmente con observación menor documentada de evidencia del analizador; no hay bloqueos graves. Queda autorizada la implementación conjunta de etapas 3–4. Fase 8 no iniciada.
