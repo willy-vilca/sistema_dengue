@@ -161,6 +161,7 @@ def property_status(property_id: str, payload: PropertyStatus, auth: Admin, db: 
     if value.status != "active":
         value.share_location = False
         value.share_prevention = False
+        value.share_campaign = False
     increment(value, auth.user)
     record(
         db,
@@ -193,6 +194,7 @@ def share_property(property_id: str, payload: ShareInput, auth: Current, db: Db)
     before = property_snapshot(value)
     value.share_location = payload.share_location
     value.share_prevention = payload.share_location and payload.share_prevention
+    value.share_campaign = payload.share_location and payload.share_campaign
     increment(value, auth.user)
     record(
         db,
@@ -219,6 +221,7 @@ def resolve_duplicate(property_id: str, payload: DuplicateResolution, auth: Admi
     before = property_snapshot(value)
     value.status, value.duplicate_of_id, value.share_location = "archived", canonical.id, False
     value.share_prevention = False
+    value.share_campaign = False
     increment(value, auth.user)
     record(
         db,
@@ -369,6 +372,7 @@ def decide_link(link_id: str, payload: LinkDecision, auth: Admin, db: Db):
     if payload.status == "revoked" and value.primary_citizen_id == citizen.id:
         value.primary_citizen_id, value.share_location = None, False
         value.share_prevention = False
+        value.share_campaign = False
         increment(value, auth.user)
     record(
         db,

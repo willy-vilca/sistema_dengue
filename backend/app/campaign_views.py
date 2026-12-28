@@ -19,7 +19,7 @@ from .inspection_service import today
 from .models import Sector, User
 from .services import institution
 from .territory_models import Property
-from .territory_service import accessible_properties, institutional_date
+from .territory_service import community_sector_ids, institutional_date
 
 
 def round_view(round_):
@@ -34,7 +34,7 @@ def round_view(round_):
 def campaign_header(db, user, campaign):
     sector_ids = access.campaign_sectors(db, campaign)
     if user.role == "citizen":
-        own = set(db.scalars(accessible_properties(db, user).with_only_columns(Property.sector_id)))
+        own = community_sector_ids(db, user)
         sector_ids = [s for s in sector_ids if s in own]
     elif user.role == "worker":
         sector_ids = list(

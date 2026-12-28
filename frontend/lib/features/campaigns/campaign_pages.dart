@@ -8,6 +8,7 @@ import '../inspections/inspection_forms.dart';
 import '../territory/map_canvas.dart';
 import '../territory/territory_api.dart';
 import 'campaign_api.dart';
+import 'community_campaign.dart';
 import 'campaign_plan.dart';
 import 'campaign_roster.dart';
 import 'campaign_status.dart';
@@ -685,6 +686,25 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
                       : 'Seguimiento por ronda e inmueble.',
                 ),
                 summary(c),
+                if (citizen)
+                  Panel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('Avance comunitario',
+                            style: Theme.of(context).textTheme.titleLarge),
+                        const Text('Consulta las intervenciones de tu zona, por campaña y ronda.'),
+                        const SizedBox(height: 8),
+                        FilledButton.icon(
+                          onPressed: () => openPage(CommunityCampaignPage(
+                            service: widget.service, campaign: c,
+                          )),
+                          icon: const Icon(Icons.map_outlined),
+                          label: const Text('Ver mapa y avance'),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Text(
                   citizen ? 'Agenda de mi vivienda' : 'Padrón y tareas',

@@ -290,21 +290,29 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
   Future<void> updateShare(
     Json p,
     bool enabled, {
-    bool sharePrevention = false,
+    bool? sharePrevention,
+    bool? shareCampaign,
   }) async {
+    final preventive = enabled && (sharePrevention ?? p['share_prevention'] == true);
+    final campaign = enabled && (shareCampaign ?? p['share_campaign'] == true);
     if (enabled &&
         (p['share_location'] != true ||
-            (sharePrevention && p['share_prevention'] != true))) {
+            (preventive && p['share_prevention'] != true) ||
+            (campaign && p['share_campaign'] != true))) {
       final yes = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
           title: Text(
-            sharePrevention
+            shareCampaign == true
+                ? 'Compartir avance de fumigación'
+                : preventive
                 ? 'Compartir estado preventivo'
                 : 'Compartir ubicación exacta',
           ),
           content: Text(
-            sharePrevention
+            shareCampaign == true
+                ? 'Los vecinos autorizados podrán ver si tu vivienda ya recibió la intervención de una campaña o ronda. No verán datos personales, incidencias, trabajadores ni datos sanitarios. Puedes revocar este permiso.'
+                : preventive
                 ? 'Los ciudadanos de tu sector podrán ver el estado preventivo declarado en tu marcador. No se compartirán puntos individuales, identidad, evidencias o datos sanitarios. Puedes revocar este permiso.'
                 : 'Los ciudadanos vinculados a otras viviendas de tu sector podrán ver un marcador de ubicación, sin nombre, dirección, historial ni datos sanitarios. Puedes revocar esta autorización en cualquier momento.',
           ),
@@ -331,7 +339,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
         body: {
           'version': p['version'],
           'share_location': enabled,
-          'share_prevention': sharePrevention,
+          'share_prevention': preventive,
+          'share_campaign': campaign,
         },
       );
       if (mounted) reload();
@@ -633,6 +642,14 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                           onChanged: busy
                               ? null
                               : (v) => updateShare(p, true, sharePrevention: v),
+                        ),
+                      if (citizen && p['can_share'] == true && p['share_location'] == true)
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Compartir avance de fumigación'),
+                          subtitle: const Text('Publicar solamente si se realizó la intervención en el mapa comunitario.'),
+                          value: p['share_campaign'] == true,
+                          onChanged: busy ? null : (v) => updateShare(p, true, shareCampaign: v),
                         ),
                       if (citizen &&
                           (p['can_share'] == true ||

@@ -46,6 +46,7 @@ class Property(Base):
     prevention_revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
     share_location: Mapped[bool] = mapped_column(Boolean, default=False)
     share_prevention: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    share_campaign: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     primary_citizen_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     duplicate_of_id: Mapped[str | None] = mapped_column(ForeignKey("properties.id"))
     request_id: Mapped[str] = mapped_column(String(36))

@@ -40,6 +40,17 @@ def accessible_properties(db: Session, user: User):
     return stmt
 
 
+def community_sector_ids(db, user):
+    """Only active sectors of active homes linked to this citizen."""
+    return set(
+        db.scalars(
+            accessible_properties(db, user)
+            .with_only_columns(Property.sector_id)
+            .where(Property.status == "active", Property.sector_id.in_(allowed_sector_ids(db, user)))
+        )
+    )
+
+
 def authorized_property(db, user, property_id):
     value = db.scalar(accessible_properties(db, user).where(Property.id == property_id))
     if value is None:
@@ -119,6 +130,7 @@ def property_snapshot(value):
             "version",
             "share_location",
             "share_prevention",
+            "share_campaign",
             "duplicate_of_id",
         )
     }
@@ -263,6 +275,7 @@ def update_property(db, user, value, payload):
     ):
         value.share_location = False
         value.share_prevention = False
+        value.share_campaign = False
     floors_changed = value.floors != payload.floors
     write_property_fields(value, payload)
     if save_spaces(db, user, value, payload.spaces) or floors_changed:
@@ -332,6 +345,7 @@ def detail(db, user, value):
         {
             "share_location": value.share_location,
             "share_prevention": value.share_prevention,
+            "share_campaign": value.share_campaign,
             "can_share": user.role == "citizen"
             and value.primary_citizen_id == user.id
             and value.status == "active",

@@ -18,7 +18,7 @@ from .models import Sector
 from .prevention_service import request_hash, require_replay, sanitize_photo
 from .security import allowed_sector_ids
 from .territory_models import Property
-from .territory_service import accessible_properties
+from .territory_service import accessible_properties, community_sector_ids
 
 
 def campaign_sectors(db, campaign):
@@ -80,11 +80,7 @@ def campaign_query(db, user):
             Campaign.id.in_(visible_tasks(db, user).with_only_columns(CampaignTarget.campaign_id))
         )
     elif user.role == "citizen":
-        sector_ids = (
-            accessible_properties(db, user)
-            .with_only_columns(Property.sector_id)
-            .where(Property.status == "active")
-        )
+        sector_ids = community_sector_ids(db, user)
         query = query.where(
             Campaign.status != "draft",
             Campaign.id.in_(
