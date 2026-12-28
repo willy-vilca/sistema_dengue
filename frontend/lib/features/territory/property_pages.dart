@@ -315,10 +315,18 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Autorizar información compartida'),
-          content: Text('${descriptions[key]} Puedes retirar este permiso en cualquier momento. Los casos de dengue nunca se comparten por vivienda.'),
+          content: Text(
+            '${descriptions[key]} Puedes retirar este permiso en cualquier momento. Los casos de dengue nunca se comparten por vivienda.',
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Autorizar')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Autorizar'),
+            ),
           ],
         ),
       );
@@ -328,7 +336,8 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     setState(() => busy = true);
     try {
       await widget.service.api.request(
-        'PATCH', '/properties/${widget.id}/share',
+        'PATCH',
+        '/properties/${widget.id}/share',
         body: {'version': p['version'], ...choices},
       );
       if (mounted) reload();
@@ -344,33 +353,62 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     final location = p['share_location'] == true;
     final summary = p['share_prevention'] == true;
     final details = p['share_prevention_details'] == true;
-    Widget toggle(String key, String title, String description) => SwitchListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(title), subtitle: Text(description),
-      value: p[key] == true,
-      onChanged: busy || (!titular && p[key] != true) ? null : (v) => updateShare(p, key, v),
-    );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Divider(),
-      Text('Privacidad comunitaria', style: Theme.of(context).textTheme.titleMedium),
-      const Text('Tú decides qué información de tu vivienda compartir con vecinos de tu sector. Los casos de dengue siempre se muestran agrupados.'),
-      if (!titular)
-        const Text('Solo el titular puede autorizar. Un residente vinculado puede retirar el permiso de ubicación.'),
-      toggle('share_location', 'Compartir ubicación con mi sector',
-        'Al desactivarla se retiran todos los permisos de publicación individual.'),
-      if (titular && location) ...[
-        toggle('share_prevention', 'Compartir estado preventivo',
-          'Mostrar el indicador declarado en tu marcador.'),
-        if (summary)
-          toggle('share_prevention_details', 'Compartir detalle de puntos de agua',
-            'Permitir que un vecino abra una ficha preventiva sin datos personales.'),
-        if (summary && details)
-          toggle('share_verification', 'Compartir verificaciones de campo',
-            'Incluir resultado y fecha de la comprobación de los puntos.'),
-        toggle('share_campaign', 'Compartir avance de fumigación',
-          'Mostrar si se realizó la intervención de una campaña o ronda.'),
+    Widget toggle(String key, String title, String description) =>
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(title),
+          subtitle: Text(description),
+          value: p[key] == true,
+          onChanged: busy || (!titular && p[key] != true)
+              ? null
+              : (v) => updateShare(p, key, v),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(),
+        Text(
+          'Privacidad comunitaria',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const Text(
+          'Tú decides qué información de tu vivienda compartir con vecinos de tu sector. Los casos de dengue siempre se muestran agrupados.',
+        ),
+        if (!titular)
+          const Text(
+            'Solo el titular puede autorizar. Un residente vinculado puede retirar el permiso de ubicación.',
+          ),
+        toggle(
+          'share_location',
+          'Compartir ubicación con mi sector',
+          'Al desactivarla se retiran todos los permisos de publicación individual.',
+        ),
+        if (titular && location) ...[
+          toggle(
+            'share_prevention',
+            'Compartir estado preventivo',
+            'Mostrar el indicador declarado en tu marcador.',
+          ),
+          if (summary)
+            toggle(
+              'share_prevention_details',
+              'Compartir detalle de puntos de agua',
+              'Permitir que un vecino abra una ficha preventiva sin datos personales.',
+            ),
+          if (summary && details)
+            toggle(
+              'share_verification',
+              'Compartir verificaciones de campo',
+              'Incluir resultado y fecha de la comprobación de los puntos.',
+            ),
+          toggle(
+            'share_campaign',
+            'Compartir avance de fumigación',
+            'Mostrar si se realizó la intervención de una campaña o ronda.',
+          ),
+        ],
       ],
-    ]);
+    );
   }
 
   Future<void> changeStatus(Json p) async {
@@ -651,7 +689,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                           height: 260,
                         ),
                       ),
-                      if (citizen && (p['can_share'] == true || p['share_location'] == true))
+                      if (citizen &&
+                          (p['can_share'] == true ||
+                              p['share_location'] == true))
                         consentControls(p),
                     ],
                   ),

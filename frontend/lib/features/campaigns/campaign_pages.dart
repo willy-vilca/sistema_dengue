@@ -691,14 +691,21 @@ class _CampaignDetailPageState extends State<CampaignDetailPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Avance comunitario',
-                            style: Theme.of(context).textTheme.titleLarge),
-                        const Text('Consulta las intervenciones de tu zona, por campaña y ronda.'),
+                        Text(
+                          'Avance comunitario',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const Text(
+                          'Consulta las intervenciones de tu zona, por campaña y ronda.',
+                        ),
                         const SizedBox(height: 8),
                         FilledButton.icon(
-                          onPressed: () => openPage(CommunityCampaignPage(
-                            service: widget.service, campaign: c,
-                          )),
+                          onPressed: () => openPage(
+                            CommunityCampaignPage(
+                              service: widget.service,
+                              campaign: c,
+                            ),
+                          ),
                           icon: const Icon(Icons.map_outlined),
                           label: const Text('Ver mapa y avance'),
                         ),

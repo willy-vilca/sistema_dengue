@@ -86,3 +86,9 @@ Se conservan las reglas RF-T07, C07, I03, D06, F07, G02, A07 y RNF-01–05,08; s
 - [ ] Cerrar MC-06/07 únicamente con aceptación completa de ambas etapas y resultados de analizador, tests y artefactos documentados. 
 
 **Decisión provisional:** implementación de ambas etapas completada y pruebas backend/migración aprobadas. Faltan artefactos Flutter nuevos y validación real conjunta del portal y Android, que se efectuarán después de que el usuario los construya y reinicie los servicios.
+
+### Ajuste previo a la compilación
+
+- Primera ejecución Flutter comunicada por el usuario: 34/35 aprobadas. La ficha compartida produjo una excepción asíncrona al simular una revocación (HTTP 404), antes de que el componente de estado pudiera mostrar el mensaje.
+- Se registra inmediatamente el manejo del error de cada consulta nueva en la ficha compartida y en el mapa comunitario de campañas, conservando el futuro original para mostrar su resultado o error en `AsyncPanel`. No se modifica el rechazo de permisos en la API ni se conserva el detalle anterior ante un error. Se amplían ambos tests para comprobar rechazo rápido, ausencia de datos previos y reintento; la ficha comprueba además la revocación durante el refresco periódico.
+- Pendiente repetir análisis y las 35 pruebas de Flutter antes de aprobar la compilación de artefactos. No se da por cerrada ninguna de las dos etapas.

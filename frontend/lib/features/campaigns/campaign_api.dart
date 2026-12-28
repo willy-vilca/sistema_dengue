@@ -44,11 +44,19 @@ class CampaignApi {
         },
       );
   Future<Json> communityMap(
-    String id, {String? round, String? sector, int offset = 0}
-  ) => api.get('/campaigns/$id/community-map', query: {
-    'round_id': ?round, 'sector_id': ?sector,
-    'offset': '$offset', 'limit': '100',
-  });
+    String id, {
+    String? round,
+    String? sector,
+    int offset = 0,
+  }) => api.get(
+    '/campaigns/$id/community-map',
+    query: {
+      'round_id': ?round,
+      'sector_id': ?sector,
+      'offset': '$offset',
+      'limit': '100',
+    },
+  );
   Future<void> save(Json body, {String? id}) async => api.request(
     id == null ? 'POST' : 'PUT',
     id == null ? '/campaigns' : '/campaigns/$id',
