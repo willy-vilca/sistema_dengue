@@ -38,6 +38,8 @@ Se leyeron las directrices AGENTS.md, el documento de alcance y plan completo, e
 - Análisis Dart inicial: seis observaciones menores corregidas; segundo análisis encontró una importación sin uso en nueva prueba, corregida. La operación del SDK intentó actualizar un archivo de telemetría protegido después del resultado. La ejecución automatizada de Flutter test y el intento de mantener Uvicorn abierto fueron bloqueados por auto-review debido a telemetría externa no autorizada; no se eludió el bloqueo. Se solicitó al usuario ejecutar los comandos normales de análisis/test/build y mantener las dos terminales locales. Los artefactos encontrados aún eran de fase 6 (27/12), no válidos para certificar fase 7. No se afirma haber probado el nuevo APK o portal.
 - Commits: 180a032 (backend, TP-09, carga), a71c59f (Flutter, vistas y pruebas), 3bae875 (compatibilidad Excel). Las pruebas fueron sobre esquemas desechables, nunca sobre el esquema público.
 
+- Primera ejecución de Flutter test comunicada por el usuario: 25/26 aprobadas. La prueba territorial ya había confirmado el centrado del inmueble; falló al localizar el selector por la etiqueta anterior «Padrón de inmuebles», sustituida en fase 7 por «Prevención y padrón de inmuebles». Se añadió una clave estable al selector, se conservó la prueba de cambio de capa y se reforzó la comprobación tras actualizar el mapa. Pendiente repetir Flutter test; no se generarán los artefactos hasta que todas las pruebas pasen.
+
 ## Puerta de calidad
 
 - [x] Revisar alcance, AGENTS, prompt maestro y fase 6.

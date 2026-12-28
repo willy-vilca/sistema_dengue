@@ -268,13 +268,15 @@ void main() {
       final map = tester.getCenter(find.byType(TerritoryMap));
       final pin = tester.getCenter(find.byTooltip('INM-QA'));
       expect((map - pin).distance, lessThan(5));
-      await tester.tap(find.text('Padrón de inmuebles'));
+      // Select the layer control independently of its visible wording.
+      await tester.tap(find.byKey(const ValueKey('territory-map-layer')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Resumen de sectores').last);
       await tester.pumpAndSettle();
       expect(find.byTooltip('INM-QA'), findsNothing);
       await tester.tap(find.byTooltip('Actualizar mapa'));
       await tester.pumpAndSettle();
+      expect(find.byTooltip('INM-QA'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

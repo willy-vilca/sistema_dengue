@@ -171,6 +171,7 @@ class _MapPageState extends State<MapPage> {
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
+                        key: const ValueKey('territory-map-layer'),
                         initialValue: layer,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Capa'),
