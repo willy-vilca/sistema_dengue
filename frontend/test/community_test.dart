@@ -52,7 +52,7 @@ void main() {
     phone(tester);
     final rounds = <String?>[];
     final api = mockApi((request) async {
-      if (request.url.path.endsWith('/map-config')) return response(mapConfig);
+      if (request.url.path.endsWith('/map-config')) { return response(mapConfig); }
       expect(request.url.path, '/api/v1/campaigns/c1/community-map');
       final selected = request.url.queryParameters['round_id'];
       rounds.add(selected);
@@ -105,7 +105,7 @@ void main() {
       final offset = int.parse(request.url.queryParameters['offset']!);
       offsets.add(offset);
       expect(request.url.queryParameters['limit'], '11');
-      if (revoked) return response({'error': {'message': 'La información compartida ya no está disponible.'}}, 404);
+      if (revoked) { return response({'error': {'message': 'La información compartida ya no está disponible.'}}, 404); }
       return response(sharedResult(offset));
     });
     await tester.pumpWidget(MaterialApp(theme: dengueTheme(),
@@ -133,12 +133,12 @@ void main() {
     final api = mockApi((request) async {
       final path = request.url.path;
       requested.add(path);
-      if (path.endsWith('/map-config')) return response(mapConfig);
-      if (path.endsWith('/territory/map')) return response({
+      if (path.endsWith('/map-config')) { return response(mapConfig); }
+      if (path.endsWith('/territory/map')) { return response({
         'sectors': [{'id': 's1', 'name': 'Sector QA', 'registered': 2, 'evaluated': 1, 'boundary': null}],
         'markers': [{'id': 'shared:home', 'kind': 'shared', 'code': 'Vivienda con prevención compartida',
           'latitude': -14.045, 'longitude': -75.685, 'prevention_status': 'protected'}],
-      });
+      }); }
       if (path.endsWith('/territory/shared-properties/home')) {
         return response(sharedResult(0, verification: false));
       }
@@ -169,8 +169,8 @@ void main() {
     };
     final changes = <Json>[];
     final api = mockApi((request) async {
-      if (request.url.path.endsWith('/map-config')) return response(mapConfig);
-      if (request.url.path.endsWith('/history')) return response([]);
+      if (request.url.path.endsWith('/map-config')) { return response(mapConfig); }
+      if (request.url.path.endsWith('/history')) { return response([]); }
       if (request.url.path.endsWith('/share')) {
         final change = jsonDecode(request.body) as Json;
         changes.add(change);

@@ -2,7 +2,7 @@
 
 Sistema configurable de prevención comunitaria, control larvario y gestión territorial del dengue. Aplicación Android para ciudadanos y trabajadores, portal web para administración y API compartida con PostgreSQL.
 
-Actualmente: fases 1 a 7 cerradas y aprobadas (cimientos, territorio, prevención, inspecciones, casos de dengue, campañas de fumigación y administración/indicadores/reportes). Fase 8 (verificación integral, despliegue y entrega) habilitada y todavía no iniciada. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md` a `docs/fases/fase-07.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
+Actualmente: fases 1 a 7 cerradas y aprobadas (cimientos, territorio, prevención, inspecciones, casos de dengue, campañas de fumigación y administración/indicadores/reportes). Mejoras previas a fase 8: etapas 1–2 aprobadas; etapas 3–4 implementadas, pendientes de aceptación final en Android/web. Fase 8 (verificación integral, despliegue y entrega) aún no iniciada. Las matrices de alcance, pruebas y evidencias de aceptación se registran en `docs/fases/fase-01.md` a `docs/fases/fase-07.md`. El documento de alcance y el prompt maestro se conservan en la raíz; `AGENTS.md` especifica el procedimiento de trabajo de cada fase.
 
 ## Estructura
 
@@ -151,3 +151,12 @@ Rutas administrativas: '/admin/dashboard', '/admin/report-options', '/admin/repo
 ### Mejoras previas a la fase 8
 
 El alcance adicional aprobado y sus criterios de aceptación se encuentran en [el acta y matriz de mejoras](docs/fases/mejoras-previas-fase-08.md). Las acciones, estados, filtros, historiales y metadatos de reportes se presentan en español. Los listados transaccionales y reportes muestran hasta 10 registros por página; las colecciones de detalle permiten 5 o 10. Los selectores conservan todas las opciones válidas, y los mapas mantienen sus marcadores con independencia de la página del listado. PDF/Excel conservan el conjunto completo filtrado.
+
+
+### Participación comunitaria (mejoras previas a fase 8)
+
+En Campañas de mi zona → Ver campaña → Ver mapa y avance, el vecino consulta los porcentajes de la campaña y de cada ronda, los resultados por sector y las ubicaciones que se pueden mostrar. Los demás objetivos permanecen incluidos en los totales. La campaña no modifica los estados de prevención ni informa casos de dengue.
+
+Desde la ficha propia, en Ubicación → Privacidad comunitaria, el titular puede autorizar y revocar ubicación, indicador preventivo, tipos de puntos/espacios, verificaciones y resultado de campañas. Al retirar la ubicación se retiran todos los permisos individuales. Los vecinos del mismo sector pueden tocar un marcador que comparte detalle y consultar una ficha preventiva mínima, sin identidades, notas, imágenes ni datos de dengue. La capa sanitaria continúa restringida a agregados seguros para la comunidad. Consultas: `GET /campaigns/{id}/community-map` y `GET /territory/shared-properties/{id}`; las reglas de autorización se aplican en el servidor.
+
+Las nuevas autorizaciones están desactivadas por defecto al actualizar una instalación existente. Ejecutar `alembic upgrade head` antes de iniciar el backend actualizado. El acta de cambios y aceptación se conserva en `docs/fases/mejoras-previas-fase-08.md`.
