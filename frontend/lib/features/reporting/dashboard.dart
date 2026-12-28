@@ -295,7 +295,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         for (final entry in t.entries)
                           Chip(
                             label: Text(
-                                '${reportStateLabel('campaigns', entry.key)}: ${entry.value}',
+                              '${reportStateLabel('campaigns', entry.key)}: ${entry.value}',
                             ),
                           ),
                       ],
@@ -310,7 +310,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         for (final entry in v.entries)
                           Chip(
                             label: Text(
-                                '${reportStateLabel('inspections', entry.key)}: ${entry.value}',
+                              '${reportStateLabel('inspections', entry.key)}: ${entry.value}',
                             ),
                           ),
                       ],
@@ -371,7 +371,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
                               '${sector['registered']} viviendas activas · ${sector['evaluated']} evaluadas · ${sector['review_expired']} revisiones vencidas',
                             ),
                             bar('Cobertura', sector['coverage_percent']),
-                            bar('Protección vigente', sector['protection_percent']),
+                            bar(
+                              'Protección vigente',
+                              sector['protection_percent'],
+                            ),
                             bar(
                               'Riesgo',
                               sector['risk_percent'],
@@ -399,7 +402,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   children: [
                     for (final day in page)
                       Panel(
-                        child: Text('${day['date']} · ${day['homes']} viviendas'),
+                        child: Text(
+                          '${day['date']} · ${day['homes']} viviendas',
+                        ),
                       ),
                   ],
                 ),
@@ -435,7 +440,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
                               'Cobertura sobre padrón actual',
                               day['coverage_current_roster'],
                             ),
-                            bar('Protección declarada', day['protection_percent']),
+                            bar(
+                              'Protección declarada',
+                              day['protection_percent'],
+                            ),
                             bar(
                               'Riesgo declarado',
                               day['risk_percent'],

@@ -266,7 +266,10 @@ class PropertyDetailPage extends StatefulWidget {
 class _PropertyDetailPageState extends State<PropertyDetailPage> {
   late Future<Json> future = widget.service.detail(widget.id);
   int historyOffset = 0;
-  late Future<List<Json>> history = widget.service.history(widget.id, historyOffset);
+  late Future<List<Json>> history = widget.service.history(
+    widget.id,
+    historyOffset,
+  );
   late Future<MapSettings> settings = widget.service.settings();
   bool busy = false;
   bool get admin => widget.role == 'admin';
@@ -732,7 +735,10 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                       AsyncPanel(
                         future: history,
                         retry: () => setState(
-                          () => history = widget.service.history(widget.id, historyOffset),
+                          () => history = widget.service.history(
+                            widget.id,
+                            historyOffset,
+                          ),
                         ),
                         builder: (events) => Column(
                           children: [
@@ -747,10 +753,15 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                               ),
                             if (events.isEmpty)
                               const Text('Todavía no hay eventos.'),
-                            Pagination(offset: historyOffset, count: events.length,
+                            Pagination(
+                              offset: historyOffset,
+                              count: events.length,
                               change: (value) => setState(() {
                                 historyOffset = value;
-                                history = widget.service.history(widget.id, historyOffset);
+                                history = widget.service.history(
+                                  widget.id,
+                                  historyOffset,
+                                );
                               }),
                             ),
                           ],

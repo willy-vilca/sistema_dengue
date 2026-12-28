@@ -174,23 +174,23 @@ class _CampaignRosterPageState extends State<CampaignRosterPage> {
                         RecordPages<Json>(
                           items: options,
                           builder: (context, page, _) => Wrap(
-                          spacing: 8,
-                          children: [
-                            for (final s in page)
-                              FilterChip(
-                                label: Text('${s['name']}'),
-                                selected: selected.contains(s['id']),
-                                onSelected: busy
-                                    ? null
-                                    : (v) => setState(() {
-                                        if (v) {
-                                          selected.add(s['id'] as String);
-                                        } else {
-                                          selected.remove(s['id']);
-                                        }
-                                      }),
-                              ),
-                          ],
+                            spacing: 8,
+                            children: [
+                              for (final s in page)
+                                FilterChip(
+                                  label: Text('${s['name']}'),
+                                  selected: selected.contains(s['id']),
+                                  onSelected: busy
+                                      ? null
+                                      : (v) => setState(() {
+                                          if (v) {
+                                            selected.add(s['id'] as String);
+                                          } else {
+                                            selected.remove(s['id']);
+                                          }
+                                        }),
+                                ),
+                            ],
                           ),
                         ),
                       if (mode == 'individual') ...[

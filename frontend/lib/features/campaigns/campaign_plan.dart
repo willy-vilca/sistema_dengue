@@ -121,9 +121,12 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
     if (busy || !form.currentState!.validate()) return;
     for (var i = 0; i < rounds.length; i++) {
       final r = rounds[i];
-      if (r.name.text.trim().length < 2 || r.date.text.length != 10 ||
+      if (r.name.text.trim().length < 2 ||
+          r.date.text.length != 10 ||
           DateTime.tryParse(r.date.text) == null) {
-        setState(() => error = 'Completa el nombre y la fecha de la ronda ${i + 1}.');
+        setState(
+          () => error = 'Completa el nombre y la fecha de la ronda ${i + 1}.',
+        );
         return;
       }
     }
@@ -243,23 +246,23 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                           builder: (items) => RecordPages<Json>(
                             items: items.where((s) => s['active'] == true),
                             builder: (context, page, _) => Wrap(
-                            spacing: 8,
-                            children: [
-                              for (final s in page)
-                                FilterChip(
-                                  label: Text('${s['name']}'),
-                                  selected: selected.contains(s['id']),
-                                  onSelected: busy
-                                      ? null
-                                      : (v) => setState(() {
-                                          if (v) {
-                                            selected.add(s['id'] as String);
-                                          } else {
-                                            selected.remove(s['id']);
-                                          }
-                                        }),
-                                ),
-                            ],
+                              spacing: 8,
+                              children: [
+                                for (final s in page)
+                                  FilterChip(
+                                    label: Text('${s['name']}'),
+                                    selected: selected.contains(s['id']),
+                                    onSelected: busy
+                                        ? null
+                                        : (v) => setState(() {
+                                            if (v) {
+                                              selected.add(s['id'] as String);
+                                            } else {
+                                              selected.remove(s['id']);
+                                            }
+                                          }),
+                                  ),
+                              ],
                             ),
                           ),
                         ),
@@ -282,7 +285,11 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                           builder: (context, page, start) => Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              for (var index = start; index < start + page.length; index++) ...[
+                              for (
+                                var index = start;
+                                index < start + page.length;
+                                index++
+                              ) ...[
                                 const Divider(),
                                 Row(
                                   children: [
@@ -297,13 +304,16 @@ class _CampaignPlanPageState extends State<CampaignPlanPage> {
                                     if (rounds.length > 1 &&
                                             widget.existing?['coverage']?['total'] ==
                                                 0 ||
-                                        rounds.length > 1 && widget.existing == null)
+                                        rounds.length > 1 &&
+                                            widget.existing == null)
                                       IconButton(
                                         tooltip: 'Quitar ronda',
                                         onPressed: busy
                                             ? null
                                             : () => setState(() {
-                                                rounds.removeAt(index).dispose();
+                                                rounds
+                                                    .removeAt(index)
+                                                    .dispose();
                                               }),
                                         icon: const Icon(Icons.delete_outline),
                                       ),

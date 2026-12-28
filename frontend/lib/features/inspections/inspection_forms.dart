@@ -259,7 +259,9 @@ class _InspectionCommandFormState extends State<InspectionCommandForm> {
                                     ? null
                                     : (checked) => setState(
                                         () => checked == true
-                                            ? selected.add(space['id'] as String)
+                                            ? selected.add(
+                                                space['id'] as String,
+                                              )
                                             : selected.remove(space['id']),
                                       ),
                               ),

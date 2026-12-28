@@ -22,11 +22,16 @@ class Pagination extends StatelessWidget {
         icon: const Icon(Icons.chevron_left),
       ),
       Expanded(
-        child: Text('Página ${offset ~/ recordPageSize + 1}', textAlign: TextAlign.center),
+        child: Text(
+          'Página ${offset ~/ recordPageSize + 1}',
+          textAlign: TextAlign.center,
+        ),
       ),
       IconButton(
         tooltip: 'Página siguiente',
-        onPressed: count <= recordPageSize ? null : () => change(offset + recordPageSize),
+        onPressed: count <= recordPageSize
+            ? null
+            : () => change(offset + recordPageSize),
         icon: const Icon(Icons.chevron_right),
       ),
     ],
@@ -79,7 +84,10 @@ class _RecordPagesState<T> extends State<RecordPages<T>> {
                 value: size,
                 items: const [
                   DropdownMenuItem(value: 5, child: Text('5 por página')),
-                  DropdownMenuItem(value: recordPageSize, child: Text('10 por página')),
+                  DropdownMenuItem(
+                    value: recordPageSize,
+                    child: Text('10 por página'),
+                  ),
                 ],
                 onChanged: (value) => setState(() {
                   size = value ?? recordPageSize;
@@ -93,13 +101,22 @@ class _RecordPagesState<T> extends State<RecordPages<T>> {
               children: [
                 IconButton(
                   tooltip: 'Página anterior',
-                  onPressed: start == 0 ? null : () => setState(() => offset = start - size),
+                  onPressed: start == 0
+                      ? null
+                      : () => setState(() => offset = start - size),
                   icon: const Icon(Icons.chevron_left),
                 ),
-                Expanded(child: Text('Página ${start ~/ size + 1}', textAlign: TextAlign.center)),
+                Expanded(
+                  child: Text(
+                    'Página ${start ~/ size + 1}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Página siguiente',
-                  onPressed: start + page.length >= total ? null : () => setState(() => offset = start + size),
+                  onPressed: start + page.length >= total
+                      ? null
+                      : () => setState(() => offset = start + size),
                   icon: const Icon(Icons.chevron_right),
                 ),
               ],

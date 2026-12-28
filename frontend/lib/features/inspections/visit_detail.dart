@@ -469,13 +469,18 @@ class _VisitDetailPageState extends State<VisitDetailPage> {
                                 const Divider(),
                                 Text(
                                   '${r['observed']['name']}',
-                                  style: Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
                                 ),
                                 Text(
                                   '${r['declared'] == null ? 'Nuevo punto' : pointStates[r['declared']['status']]} → ${pointStates[r['observed']['status']]} · Versión ${r['point_version']}',
                                 ),
-                                Text('${r['actor']} · ${r['occurred_at_local']}'),
-                                if ('${r['note']}'.isNotEmpty) Text('${r['note']}'),
+                                Text(
+                                  '${r['actor']} · ${r['occurred_at_local']}',
+                                ),
+                                if ('${r['note']}'.isNotEmpty)
+                                  Text('${r['note']}'),
                               ],
                             ],
                           ),

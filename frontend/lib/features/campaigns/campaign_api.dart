@@ -4,8 +4,10 @@ class CampaignApi {
   const CampaignApi(this.api);
   final ApiClient api;
 
-  Future<List<Json>> list(int offset) =>
-      api.list('/campaigns', query: {'offset': '$offset', 'limit': '$recordFetchSize'});
+  Future<List<Json>> list(int offset) => api.list(
+    '/campaigns',
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
+  );
   Future<Json> detail(String id) => api.get('/campaigns/$id');
   Future<List<Json>> tasks(
     String id, {
@@ -58,6 +60,11 @@ class CampaignApi {
   Future<Json> evidence(String id) => api.get('/campaign-evidence/$id');
   Future<List<Json>> workers(int offset) => api.list(
     '/admin/users',
-    query: {'role': 'worker', 'active': 'true', 'offset': '$offset', 'limit': '$recordFetchSize'},
+    query: {
+      'role': 'worker',
+      'active': 'true',
+      'offset': '$offset',
+      'limit': '$recordFetchSize',
+    },
   );
 }

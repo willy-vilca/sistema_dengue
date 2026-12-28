@@ -57,15 +57,17 @@ const caseStates = {
 
 String caseLabel(dynamic status) => caseStates[status] ?? 'Estado desconocido';
 String caseActionLabel(dynamic action) => caseEventLabel(action);
-String caseCommandLabel(dynamic action) => const {
-  'review': 'Iniciar revisión',
-  'correct': 'Corregir cantidad',
-  'verify': 'Validar cantidad',
-  'discard': 'Descartar reporte',
-  'followup': 'Asignar seguimiento',
-  'close': 'Cerrar seguimiento',
-  'reopen': 'Reabrir seguimiento',
-}[action] ?? 'Actualizar reporte';
+String caseCommandLabel(dynamic action) =>
+    const {
+      'review': 'Iniciar revisión',
+      'correct': 'Corregir cantidad',
+      'verify': 'Validar cantidad',
+      'discard': 'Descartar reporte',
+      'followup': 'Asignar seguimiento',
+      'close': 'Cerrar seguimiento',
+      'reopen': 'Reabrir seguimiento',
+    }[action] ??
+    'Actualizar reporte';
 const caseNotice =
     'Los reportes son declaraciones de diagnósticos comunicados. '
     'No constituyen diagnóstico, notificación oficial ni certificación clínica.';

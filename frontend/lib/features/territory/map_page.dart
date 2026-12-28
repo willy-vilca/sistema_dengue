@@ -404,12 +404,17 @@ class _MapPageState extends State<MapPage> {
                                       ),
                                       title: Text(p['code'] as String),
                                       subtitle: layer == 'inspections'
-                                          ? Text(visitLabel(p['inspection_status']))
+                                          ? Text(
+                                              visitLabel(
+                                                p['inspection_status'],
+                                              ),
+                                            )
                                           : layer == 'cases'
                                           ? Text('${p['reported']} reportados')
                                           : null,
                                       trailing: const Icon(Icons.chevron_right),
-                                      onTap: () => openMarker(p['id'] as String),
+                                      onTap: () =>
+                                          openMarker(p['id'] as String),
                                     ),
                               ],
                             ),

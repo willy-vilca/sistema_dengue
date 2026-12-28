@@ -41,7 +41,8 @@ class TerritoryApi {
   );
   Future<Json> detail(String id) => api.get('/properties/$id');
   Future<List<Json>> history(String id, [int offset = 0]) => api.list(
-    '/properties/$id/history', query: {'offset': '$offset', 'limit': '$recordFetchSize'},
+    '/properties/$id/history',
+    query: {'offset': '$offset', 'limit': '$recordFetchSize'},
   );
   Future<Json> save(Json body, {String? id}) async => Map<String, dynamic>.from(
     await api.request(

@@ -41,12 +41,10 @@ class InspectionApi {
       'limit': '$recordFetchSize',
     },
   );
-  Future<List<Json>> visitOptions(String property) => api.lookup(
-    '/inspections', query: {'property_id': property},
-  );
-  Future<List<Json>> taskOptions(String property) => api.lookup(
-    '/followups', query: {'property_id': property},
-  );
+  Future<List<Json>> visitOptions(String property) =>
+      api.lookup('/inspections', query: {'property_id': property});
+  Future<List<Json>> taskOptions(String property) =>
+      api.lookup('/followups', query: {'property_id': property});
   Future<Json> visit(String id) => api.get('/inspections/$id');
   Future<Json> task(String id) => api.get('/followups/$id');
   Future<List<Json>> workers(String property) =>

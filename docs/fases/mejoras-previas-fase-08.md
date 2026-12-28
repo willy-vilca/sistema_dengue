@@ -33,3 +33,7 @@ Se releen AGENTS.md, el documento de alcance y plan, el prompt maestro y actas p
 - [ ] Acta de cierre, evidencias y commit de la aceptación; no comenzar etapa 3 hasta aprobar el ciclo.
 
 **Intervención prevista:** el usuario genera los artefactos Flutter y deja disponibles backend, web y emulador. La aceptación visual será realizada por el asistente; cualquier bloqueo se documenta y se solicita una intervención concreta.
+
+### Primera ejecución de Flutter
+
+El usuario ejecutó `flutter pub get`, `dart format`, `flutter analyze` y `flutter test`. Se resolvió y versionó el archivo de dependencias `pubspec.lock`. Resultado inicial: 29/31 tests aprobados y un aviso de estilo. Los dos fallos ocurrieron al comprobar el botón siguiente deshabilitado: `find.byTooltip` devolvía `RawTooltip`, no `IconButton`. Se corrigió la identificación del componente en ambos tests, conservando las comprobaciones de navegación, límite y deshabilitación, y se añadió el bloque de llaves solicitado por el analizador. Repetición de análisis y tests, construcción de artefactos y aceptación directa pendientes.

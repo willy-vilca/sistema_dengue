@@ -69,7 +69,8 @@ String auditEntityLabel(dynamic value) =>
     auditEntities[value] ?? 'Registro del sistema';
 String inspectionActionLabel(dynamic value) =>
     auditActionLabel('inspection.$value');
-String campaignActionLabel(dynamic value) => auditActionLabel('campaign.$value');
+String campaignActionLabel(dynamic value) =>
+    auditActionLabel('campaign.$value');
 
 const _caseActions = {
   'created': 'Reporte registrado',
@@ -81,15 +82,18 @@ const _caseActions = {
   'close': 'Seguimiento cerrado',
   'reopen': 'Seguimiento reabierto',
 };
-String caseEventLabel(dynamic value) => _caseActions[value] ?? 'Actualización registrada';
+String caseEventLabel(dynamic value) =>
+    _caseActions[value] ?? 'Actualización registrada';
 
-String targetModeLabel(dynamic value) => const {
-  'sector': 'Por sector',
-  'sectors': 'Por sectores',
-  'individual': 'Selección individual',
-  'perimeter': 'Por perímetro',
-  'remove': 'Retiro del padrón',
-}[value] ?? 'Ajuste del padrón';
+String targetModeLabel(dynamic value) =>
+    const {
+      'sector': 'Por sector',
+      'sectors': 'Por sectores',
+      'individual': 'Selección individual',
+      'perimeter': 'Por perímetro',
+      'remove': 'Retiro del padrón',
+    }[value] ??
+    'Ajuste del padrón';
 
 const roleLabels = <String, String>{
   'admin': 'Administrador',
@@ -117,25 +121,47 @@ const reportLabels = <String, String>{
 };
 
 const _states = <String, String>{
-  'active': 'Activo', 'inactive': 'Inactivo', 'archived': 'Archivado',
-  'pending': 'Pendiente', 'risk': 'En riesgo', 'protected': 'Protegido',
-  'eliminated': 'Eliminado', 'not_evaluated': 'Sin evaluar',
-  'no_points': 'Sin puntos identificados', 'approved': 'Aprobado',
-  'rejected': 'Rechazado', 'revoked': 'Revocado',
-  'scheduled': 'Programada', 'in_progress': 'En ejecución',
-  'completed': 'Finalizada', 'partial': 'Parcial', 'closed': 'Cerrada',
-  'denied': 'Ingreso no autorizado', 'uninhabited': 'Deshabitada',
-  'rescheduled': 'Reprogramada', 'done': 'Realizada', 'verified': 'Verificada',
-  'reopened': 'Reabierta', 'performed': 'Realizada', 'not_performed': 'No realizada',
-  'draft': 'Borrador', 'cancelled': 'Cancelada', 'outside': 'Fuera de campaña',
-  'removed': 'Retirada del padrón', 'reported': 'Reportado',
-  'pending_reverification': 'Pendiente de volver a verificar', 'unverified': 'Sin verificar',
-  'reviewing': 'En revisión', 'discarded': 'Descartado',
+  'active': 'Activo',
+  'inactive': 'Inactivo',
+  'archived': 'Archivado',
+  'pending': 'Pendiente',
+  'risk': 'En riesgo',
+  'protected': 'Protegido',
+  'eliminated': 'Eliminado',
+  'not_evaluated': 'Sin evaluar',
+  'no_points': 'Sin puntos identificados',
+  'approved': 'Aprobado',
+  'rejected': 'Rechazado',
+  'revoked': 'Revocado',
+  'scheduled': 'Programada',
+  'in_progress': 'En ejecución',
+  'completed': 'Finalizada',
+  'partial': 'Parcial',
+  'closed': 'Cerrada',
+  'denied': 'Ingreso no autorizado',
+  'uninhabited': 'Deshabitada',
+  'rescheduled': 'Reprogramada',
+  'done': 'Realizada',
+  'verified': 'Verificada',
+  'reopened': 'Reabierta',
+  'performed': 'Realizada',
+  'not_performed': 'No realizada',
+  'draft': 'Borrador',
+  'cancelled': 'Cancelada',
+  'outside': 'Fuera de campaña',
+  'removed': 'Retirada del padrón',
+  'reported': 'Reportado',
+  'pending_reverification': 'Pendiente de volver a verificar',
+  'unverified': 'Sin verificar',
+  'reviewing': 'En revisión',
+  'discarded': 'Descartado',
 };
 
 /// Used for audit snapshots, whose status context may differ between modules.
 String auditStatusLabel(dynamic value, dynamic action) {
-  if (action == 'inspection.finished' && value == 'completed') return 'Realizada';
+  if (action == 'inspection.finished' && value == 'completed') {
+    return 'Realizada';
+  }
   if (action == 'point.created' || action == 'point.updated') {
     if (value == 'pending') return 'Pendiente de evaluar';
   }
@@ -143,52 +169,124 @@ String auditStatusLabel(dynamic value, dynamic action) {
 }
 
 const _fieldLabels = <String, String>{
-  'id': 'Identificador', 'name': 'Nombre', 'email': 'Correo electrónico',
-  'phone': 'Teléfono', 'password': 'Contraseña', 'current_password': 'Contraseña actual',
-  'new_password': 'Nueva contraseña', 'role': 'Rol', 'active': 'Activo',
-  'must_change_password': 'Debe cambiar contraseña', 'case_access': 'Acceso a casos',
-  'case_verify': 'Permiso de validación sanitaria', 'email_changed': 'Correo modificado',
-  'phone_changed': 'Teléfono modificado', 'sector_id': 'ID de sector',
-  'sector_ids': 'Sectores (ID)', 'worker_id': 'ID de trabajador',
-  'worker_ids': 'Trabajadores (ID)', 'property_id': 'ID de inmueble',
-  'property_ids': 'Inmuebles (ID)', 'property_type_id': 'ID de tipo de inmueble',
-  'space_id': 'ID de espacio', 'space_ids': 'Espacios (ID)', 'type_id': 'ID de categoría',
-  'point_id': 'ID de punto de agua', 'point_version': 'Versión del punto',
-  'visit_id': 'ID de visita', 'inspection_id': 'ID de inspección',
-  'next_visit_id': 'ID de visita posterior', 'followup_visit_id': 'ID de visita de seguimiento',
-  'task_id': 'ID de tarea', 'task_ids': 'Tareas (ID)', 'review_id': 'ID de revisión',
-  'home_review_id': 'ID de revisión preventiva', 'link_id': 'ID de vínculo',
-  'duplicate_of_id': 'ID del inmueble coincidente', 'parent_id': 'ID de territorio superior',
-  'executor_id': 'ID de ejecutor', 'status': 'Estado', 'floors': 'Pisos', 'floor': 'Piso',
-  'version': 'Versión', 'share_location': 'Compartir ubicación',
-  'share_prevention': 'Compartir estado preventivo', 'no_points': 'Sin puntos identificados',
-  'counts': 'Conteos de puntos', 'pending': 'Pendientes', 'risk': 'En riesgo',
-  'protected': 'Protegidos', 'eliminated': 'Eliminados',
-  'schedule_date': 'Fecha programada', 'due_date': 'Fecha límite',
-  'start_date': 'Fecha de inicio', 'end_date': 'Fecha de fin', 'next_date': 'Próxima fecha',
-  'executed_at': 'Fecha de intervención', 'date_from': 'Desde', 'date_to': 'Hasta',
-  'diagnosis_date': 'Fecha de diagnóstico comunicado', 'quantity': 'Cantidad declarada',
-  'verified': 'Cantidad verificada', 'locality': 'Localidad', 'contact': 'Contacto',
-  'timezone': 'Zona horaria', 'map_lat': 'Latitud del mapa', 'map_lng': 'Longitud del mapa',
-  'map_zoom': 'Zoom del mapa', 'territory_labels': 'Niveles territoriales',
-  'review_days': 'Intervalo de revisión (días)', 'case_threshold': 'Umbral de casos',
-  'has_logo': 'Logotipo presente', 'size_bytes': 'Tamaño en bytes', 'code': 'Código',
-  'kind': 'Tipo', 'boundary': 'Perímetro', 'type': 'Tipo', 'coordinates': 'Coordenadas',
-  'category': 'Categoría', 'label': 'Etiqueta', 'description': 'Descripción',
-  'sort_order': 'Orden', 'format': 'Formato', 'report': 'Reporte', 'reason': 'Motivo',
-  'notes': 'Observaciones', 'note': 'Nota', 'announcement': 'Aviso', 'rounds': 'Rondas',
-  'round_id': 'ID de ronda', 'number': 'Número', 'mode': 'Modalidad',
-  'address': 'Dirección', 'reference': 'Referencia', 'latitude': 'Latitud',
-  'longitude': 'Longitud', 'location_source': 'Origen de la ubicación',
-  'request_id': 'Identificador de solicitud', 'inventory_revision': 'Versión de inventario',
-  'spaces': 'Espacios', 'source': 'Fuente', 'responsibility': 'Responsabilidad',
-  'finding': 'Hallazgo', 'recommendation': 'Recomendación', 'action_note': 'Motivo del cambio',
-  'photo': 'Fotografía', 'content_type': 'Tipo de archivo', 'base64_data': 'Contenido de archivo',
-  'privacy_ack': 'Aceptación del aviso de privacidad', 'duplicate_ack': 'Confirmación de coincidencia',
-  'diagnosis_declared': 'Confirmación de diagnóstico comunicado', 'limit': 'Límite',
-  'offset': 'Página de resultados', 'search': 'Búsqueda', 'layer': 'Capa',
-  'assignments': 'Asignaciones', 'demo': 'Datos de demostración',
-  'verification_status': 'Estado de verificación', 'verification_source': 'Fuente de validación',
+  'id': 'Identificador',
+  'name': 'Nombre',
+  'email': 'Correo electrónico',
+  'phone': 'Teléfono',
+  'password': 'Contraseña',
+  'current_password': 'Contraseña actual',
+  'new_password': 'Nueva contraseña',
+  'role': 'Rol',
+  'active': 'Activo',
+  'must_change_password': 'Debe cambiar contraseña',
+  'case_access': 'Acceso a casos',
+  'case_verify': 'Permiso de validación sanitaria',
+  'email_changed': 'Correo modificado',
+  'phone_changed': 'Teléfono modificado',
+  'sector_id': 'ID de sector',
+  'sector_ids': 'Sectores (ID)',
+  'worker_id': 'ID de trabajador',
+  'worker_ids': 'Trabajadores (ID)',
+  'property_id': 'ID de inmueble',
+  'property_ids': 'Inmuebles (ID)',
+  'property_type_id': 'ID de tipo de inmueble',
+  'space_id': 'ID de espacio',
+  'space_ids': 'Espacios (ID)',
+  'type_id': 'ID de categoría',
+  'point_id': 'ID de punto de agua',
+  'point_version': 'Versión del punto',
+  'visit_id': 'ID de visita',
+  'inspection_id': 'ID de inspección',
+  'next_visit_id': 'ID de visita posterior',
+  'followup_visit_id': 'ID de visita de seguimiento',
+  'task_id': 'ID de tarea',
+  'task_ids': 'Tareas (ID)',
+  'review_id': 'ID de revisión',
+  'home_review_id': 'ID de revisión preventiva',
+  'link_id': 'ID de vínculo',
+  'duplicate_of_id': 'ID del inmueble coincidente',
+  'parent_id': 'ID de territorio superior',
+  'executor_id': 'ID de ejecutor',
+  'status': 'Estado',
+  'floors': 'Pisos',
+  'floor': 'Piso',
+  'version': 'Versión',
+  'share_location': 'Compartir ubicación',
+  'share_prevention': 'Compartir estado preventivo',
+  'no_points': 'Sin puntos identificados',
+  'counts': 'Conteos de puntos',
+  'pending': 'Pendientes',
+  'risk': 'En riesgo',
+  'protected': 'Protegidos',
+  'eliminated': 'Eliminados',
+  'schedule_date': 'Fecha programada',
+  'due_date': 'Fecha límite',
+  'start_date': 'Fecha de inicio',
+  'end_date': 'Fecha de fin',
+  'next_date': 'Próxima fecha',
+  'executed_at': 'Fecha de intervención',
+  'date_from': 'Desde',
+  'date_to': 'Hasta',
+  'diagnosis_date': 'Fecha de diagnóstico comunicado',
+  'quantity': 'Cantidad declarada',
+  'verified': 'Cantidad verificada',
+  'locality': 'Localidad',
+  'contact': 'Contacto',
+  'timezone': 'Zona horaria',
+  'map_lat': 'Latitud del mapa',
+  'map_lng': 'Longitud del mapa',
+  'map_zoom': 'Zoom del mapa',
+  'territory_labels': 'Niveles territoriales',
+  'review_days': 'Intervalo de revisión (días)',
+  'case_threshold': 'Umbral de casos',
+  'has_logo': 'Logotipo presente',
+  'size_bytes': 'Tamaño en bytes',
+  'code': 'Código',
+  'kind': 'Tipo',
+  'boundary': 'Perímetro',
+  'type': 'Tipo',
+  'coordinates': 'Coordenadas',
+  'category': 'Categoría',
+  'label': 'Etiqueta',
+  'description': 'Descripción',
+  'sort_order': 'Orden',
+  'format': 'Formato',
+  'report': 'Reporte',
+  'reason': 'Motivo',
+  'notes': 'Observaciones',
+  'note': 'Nota',
+  'announcement': 'Aviso',
+  'rounds': 'Rondas',
+  'round_id': 'ID de ronda',
+  'number': 'Número',
+  'mode': 'Modalidad',
+  'address': 'Dirección',
+  'reference': 'Referencia',
+  'latitude': 'Latitud',
+  'longitude': 'Longitud',
+  'location_source': 'Origen de la ubicación',
+  'request_id': 'Identificador de solicitud',
+  'inventory_revision': 'Versión de inventario',
+  'spaces': 'Espacios',
+  'source': 'Fuente',
+  'responsibility': 'Responsabilidad',
+  'finding': 'Hallazgo',
+  'recommendation': 'Recomendación',
+  'action_note': 'Motivo del cambio',
+  'photo': 'Fotografía',
+  'content_type': 'Tipo de archivo',
+  'base64_data': 'Contenido de archivo',
+  'privacy_ack': 'Aceptación del aviso de privacidad',
+  'duplicate_ack': 'Confirmación de coincidencia',
+  'diagnosis_declared': 'Confirmación de diagnóstico comunicado',
+  'limit': 'Límite',
+  'offset': 'Página de resultados',
+  'search': 'Búsqueda',
+  'layer': 'Capa',
+  'assignments': 'Asignaciones',
+  'demo': 'Datos de demostración',
+  'verification_status': 'Estado de verificación',
+  'verification_source': 'Fuente de validación',
 };
 
 String fieldLabel(String key) => _fieldLabels[key] ?? 'Campo adicional';
@@ -206,7 +304,9 @@ String auditSnapshotText(dynamic snapshot, dynamic action) {
           lines.add('$indent${fieldLabel(key)}:');
           render(value, '$indent  ', key);
         } else {
-          lines.add('$indent${fieldLabel(key)}: ${_snapshotValue(key, value, action)}');
+          lines.add(
+            '$indent${fieldLabel(key)}: ${_snapshotValue(key, value, action)}',
+          );
         }
       }
     } else if (data is List) {
@@ -221,6 +321,7 @@ String auditSnapshotText(dynamic snapshot, dynamic action) {
       }
     }
   }
+
   render(snapshot, '');
   return lines.isEmpty ? 'Sin detalles registrados' : lines.join('\n');
 }
@@ -233,14 +334,24 @@ String _snapshotValue(String key, dynamic value, dynamic action) {
     'role' => roleLabels[value] ?? 'Rol no reconocido',
     'category' => catalogLabels[value] ?? 'Categoría no reconocida',
     'report' => reportLabels[value] ?? 'Reporte del sistema',
-    'format' => const {'pdf': 'PDF', 'xlsx': 'Excel', 'csv': 'CSV'}[value] ?? 'Archivo',
+    'format' =>
+      const {'pdf': 'PDF', 'xlsx': 'Excel', 'csv': 'CSV'}[value] ?? 'Archivo',
     'mode' => targetModeLabel(value),
-    'location_source' => const {'gps': 'GPS', 'manual': 'Manual'}[value] ?? 'Origen no reconocido',
-    'source' || 'verification_source' => const {
-      'household': 'Declaración del hogar', 'health_professional': 'Profesional de salud',
-      'authorized_record': 'Registro autorizado',
-    }[value] ?? 'Fuente no reconocida',
-    'responsibility' => const {'household': 'Hogar vinculado', 'worker': 'Trabajador asignado'}[value] ?? 'Responsable no reconocido',
+    'location_source' =>
+      const {'gps': 'GPS', 'manual': 'Manual'}[value] ?? 'Origen no reconocido',
+    'source' || 'verification_source' =>
+      const {
+            'household': 'Declaración del hogar',
+            'health_professional': 'Profesional de salud',
+            'authorized_record': 'Registro autorizado',
+          }[value] ??
+          'Fuente no reconocida',
+    'responsibility' =>
+      const {
+            'household': 'Hogar vinculado',
+            'worker': 'Trabajador asignado',
+          }[value] ??
+          'Responsable no reconocido',
     'verification_status' => auditStatusLabel(value, action),
     'type' when value == 'Polygon' => 'Polígono',
     _ => '$value',

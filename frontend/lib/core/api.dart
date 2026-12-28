@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import 'record_labels.dart';
 import 'http_client.dart'
     if (dart.library.js_interop) 'http_client_web.dart'
@@ -111,13 +112,17 @@ class ApiClient {
       jsonList(await request('GET', path, query: query));
 
   /// Complete authorized choices for selectors, not the paginated display.
-  Future<List<Json>> lookup(String path, {Map<String, String> query = const {}}) async {
+  Future<List<Json>> lookup(
+    String path, {
+    Map<String, String> query = const {},
+  }) async {
     const batchSize = 100;
     final result = <Json>[];
     for (int offset = 0; ; offset += batchSize) {
-      final batch = await list(path, query: {
-        ...query, 'offset': '$offset', 'limit': '$batchSize',
-      });
+      final batch = await list(
+        path,
+        query: {...query, 'offset': '$offset', 'limit': '$batchSize'},
+      );
       result.addAll(batch);
       if (batch.length < batchSize) return result;
     }

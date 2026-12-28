@@ -225,10 +225,12 @@ class _ReportsPageState extends State<ReportsPage> {
                   'Sector: ${applied['sector']} · ${applied['date_from']} — ${applied['date_to']} · Trabajador: ${applied['worker']}',
                 ),
                 if (kind != 'workers')
-                    Text('Estado: ${reportStateLabel(kind, applied['status'])}'),
-                  if (kind == 'campaigns')
-                    Text('Campaña: ${applied['campaign'] ?? 'Todas'} · Ronda: ${applied['round'] ?? 'Todas'}'),
-                  const SizedBox(height: 12),
+                  Text('Estado: ${reportStateLabel(kind, applied['status'])}'),
+                if (kind == 'campaigns')
+                  Text(
+                    'Campaña: ${applied['campaign'] ?? 'Todas'} · Ronda: ${applied['round'] ?? 'Todas'}',
+                  ),
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

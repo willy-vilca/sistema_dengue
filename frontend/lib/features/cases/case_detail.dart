@@ -77,8 +77,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
         final options = await widget.service.workers(home);
         final visits = await InspectionApi(widget.service.api)
             .visitOptions(home);
-        final tasks = await InspectionApi(widget.service.api)
-            .taskOptions(home);
+        final tasks = await InspectionApi(widget.service.api).taskOptions(home);
         if (!mounted) return;
         if (options.isEmpty) {
           notifyUser(
@@ -113,7 +112,8 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
             options: {
               '': 'Sin vínculo',
               for (final v in visits)
-                v['id'] as String: '${v['schedule_date']} · ${visitLabel(v['status'])}',
+                v['id'] as String:
+                    '${v['schedule_date']} · ${visitLabel(v['status'])}',
             },
           ),
         );
@@ -259,7 +259,9 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                         Text(
                           'Registrado: ${r['created_at']} · ${r['created_by']}',
                         ),
-                    Text('Fuente: ${_sources[r['source']] ?? 'Fuente no reconocida'}'),
+                        Text(
+                          'Fuente: ${_sources[r['source']] ?? 'Fuente no reconocida'}',
+                        ),
                         if (r['verified_at_local'] != null)
                           Text(
                             'Validación: ${r['verified_at_local']} · ${r['verified_by_name']}\nFuente: ${_sources[r['verification_source']]}',
@@ -309,7 +311,7 @@ class _CaseDetailPageState extends State<CaseDetailPage> {
                                   onPressed: loadingOptions
                                       ? null
                                       : () => act(r, action),
-                            child: Text(caseCommandLabel(action)),
+                                  child: Text(caseCommandLabel(action)),
                                 ),
                             ],
                           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/record_labels.dart';
 
 const visitStates = <String, String>{
@@ -22,7 +23,8 @@ const responsibilityLabels = {
   'household': 'Hogar vinculado',
   'worker': 'Trabajador asignado',
 };
-String visitLabel(dynamic value) => visitStates[value] ?? 'Estado no reconocido';
+String visitLabel(dynamic value) =>
+    visitStates[value] ?? 'Estado no reconocido';
 String taskLabel(dynamic value) => taskStates[value] ?? 'Estado no reconocido';
 String actionLabel(dynamic value) => inspectionActionLabel(value);
 IconData visitIcon(dynamic value) => switch (value) {

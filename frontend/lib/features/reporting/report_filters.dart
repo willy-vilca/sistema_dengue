@@ -51,6 +51,7 @@ String reportStateLabel(String kind, dynamic value) {
     _ => stateLabels[value] ?? 'Estado no reconocido',
   };
 }
+
 const reportStates = {
   'homes': ['active', 'inactive', 'archived'],
   'points': ['pending', 'risk', 'protected', 'eliminated'],
@@ -242,7 +243,10 @@ class _ReportFiltersState extends State<ReportFilters> {
                     field(
                       dropdown('Estado', status, [
                         for (final key in reportStates[widget.kind]!)
-                          {'id': key, 'name': reportStateLabel(widget.kind, key)},
+                          {
+                            'id': key,
+                            'name': reportStateLabel(widget.kind, key),
+                          },
                       ], (v) => status = v),
                     ),
                   if (widget.kind == 'campaigns') ...[

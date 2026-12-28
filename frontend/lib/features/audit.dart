@@ -97,7 +97,9 @@ class _AuditPageState extends State<AuditPage> {
               Text('ID del actor: ${e['actor_id'] ?? 'Sistema'}'),
               Text('Fuente: ${e['source'] ?? 'Cuenta autenticada'}'),
               Text('Rol: ${roleLabel(e['actor_role'] as String)}'),
-              Text('Entidad: ${auditEntityLabel(e['entity'])} · ${e['entity_id']}'),
+              Text(
+                'Entidad: ${auditEntityLabel(e['entity'])} · ${e['entity_id']}',
+              ),
               if (e['reason'] != null) Text('Motivo: ${e['reason']}'),
               if (e['before'] != null) ...[
                 const SizedBox(height: 12),
@@ -105,9 +107,7 @@ class _AuditPageState extends State<AuditPage> {
                   'Antes',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                SelectableText(
-                  auditSnapshotText(e['before'], e['action']),
-                ),
+                SelectableText(auditSnapshotText(e['before'], e['action'])),
               ],
               if (e['after'] != null) ...[
                 const SizedBox(height: 12),
@@ -115,9 +115,7 @@ class _AuditPageState extends State<AuditPage> {
                   'Después',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                SelectableText(
-                  auditSnapshotText(e['after'], e['action']),
-                ),
+                SelectableText(auditSnapshotText(e['after'], e['action'])),
               ],
             ],
           ),
@@ -153,11 +151,12 @@ class _AuditPageState extends State<AuditPage> {
               initialValue: actionInput,
               isExpanded: true,
               menuMaxHeight: 350,
-              decoration: const InputDecoration(
-                labelText: 'Tipo de acción',
-              ),
+              decoration: const InputDecoration(labelText: 'Tipo de acción'),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Todas las acciones')),
+                const DropdownMenuItem(
+                  value: '',
+                  child: Text('Todas las acciones'),
+                ),
                 for (final entry in auditActions.entries)
                   DropdownMenuItem(
                     value: entry.key,
@@ -178,11 +177,12 @@ class _AuditPageState extends State<AuditPage> {
               key: ValueKey('audit-entity-$entityInput'),
               initialValue: entityInput,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Tipo de registro',
-              ),
+              decoration: const InputDecoration(labelText: 'Tipo de registro'),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Todos los registros')),
+                const DropdownMenuItem(
+                  value: '',
+                  child: Text('Todos los registros'),
+                ),
                 for (final entry in auditEntities.entries)
                   DropdownMenuItem(value: entry.key, child: Text(entry.value)),
               ],
@@ -246,9 +246,7 @@ class _AuditPageState extends State<AuditPage> {
                   padding: const EdgeInsets.all(8),
                   child: ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.history)),
-                    title: Text(
-                      auditActionLabel(e['action']),
-                    ),
+                    title: Text(auditActionLabel(e['action'])),
                     subtitle: Text(
                       '${eventTimestamp(e)} · ${e['actor_name'] ?? roleLabel(e['actor_role'] as String)}',
                     ),

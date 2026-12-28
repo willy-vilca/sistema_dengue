@@ -18,7 +18,11 @@ class _LinksPageState extends State<LinksPage> {
   late Future<List<Json>> future = load();
   Future<List<Json>> load() => widget.api.list(
     '/household-links',
-    query: {'status': ?status, 'offset': '$offset', 'limit': '$recordFetchSize'},
+    query: {
+      'status': ?status,
+      'offset': '$offset',
+      'limit': '$recordFetchSize',
+    },
   );
   void refresh() => setState(() {
     future = load();

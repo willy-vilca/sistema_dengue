@@ -15,12 +15,10 @@ class PreventionApi {
   );
   Future<Json> detail(String id) => api.get(home(id));
   Future<Json> summary(String id) => api.get('${home(id)}/prevention');
-  Future<List<Json>> categories() => api.lookup(
-    '/catalogs', query: {'category': 'water_point_type'},
-  );
-  Future<List<Json>> pointOptions(String id) => api.lookup(
-    '${home(id)}/points', query: {'include_eliminated': 'false'},
-  );
+  Future<List<Json>> categories() =>
+      api.lookup('/catalogs', query: {'category': 'water_point_type'});
+  Future<List<Json>> pointOptions(String id) =>
+      api.lookup('${home(id)}/points', query: {'include_eliminated': 'false'});
   Future<List<Json>> points(String id, int offset, bool historical) => api.list(
     '${home(id)}/points',
     query: {

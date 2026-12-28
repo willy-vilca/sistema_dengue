@@ -438,7 +438,11 @@ class _PropertyEditorState extends State<PropertyEditor> {
                             builder: (context, page, start) => Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                for (var i = start; i < start + page.length; i++)
+                                for (
+                                  var i = start;
+                                  i < start + page.length;
+                                  i++
+                                )
                                   RecordTile(
                                     icon: Icons.meeting_room_outlined,
                                     title: spaces[i]['name'] as String,
