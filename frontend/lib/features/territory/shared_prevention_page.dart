@@ -45,8 +45,8 @@ class _SharedPreventionPageState extends State<SharedPreventionPage> {
   // A fast rejection can arrive before the next frame attaches FutureBuilder.
   // Observe it immediately; the original future still delivers the error to
   // AsyncPanel, which replaces the shared details with an error/retry state.
-  Future<Json> load() => widget.service.sharedPrevention(widget.id, offset)
-    ..ignore();
+  Future<Json> load() =>
+      widget.service.sharedPrevention(widget.id, offset)..ignore();
 
   late Future<Json> data = load();
   void refresh() => setState(() {

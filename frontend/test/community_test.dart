@@ -200,8 +200,10 @@ void main() {
       expect(find.text('Verificación de campo vigente'), findsNothing);
       // Retrying while revoked must still display no private details.
       await tapVisible(tester, find.text('Reintentar'));
-      expect(find.text('La información compartida ya no está disponible.'),
-          findsOneWidget);
+      expect(
+        find.text('La información compartida ya no está disponible.'),
+        findsOneWidget,
+      );
       expect(find.text('Puntos de agua'), findsNothing);
       // Only a successful, newly authorized response may restore the view.
       revoked = false;
@@ -212,8 +214,10 @@ void main() {
       revoked = true;
       await tester.pump(const Duration(seconds: 30));
       await tester.pumpAndSettle();
-      expect(find.text('La información compartida ya no está disponible.'),
-          findsOneWidget);
+      expect(
+        find.text('La información compartida ya no está disponible.'),
+        findsOneWidget,
+      );
       expect(find.text('Puntos de agua'), findsNothing);
       expect(find.text('Verificación de campo vigente'), findsNothing);
       expect(tester.takeException(), isNull);
